@@ -2,10 +2,8 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as tenancyAction from 'store/actions/tenancy';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
 import { Modal, notification, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
@@ -49,7 +47,9 @@ const getAccountColumns = (t) => [
   },
 ];
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
@@ -67,12 +67,12 @@ const Index = (props) => {
 
   const onFinish = async (data) => {
     if (drawType === 0) {
-      await props?.tenancyFunc?.createTenancy(data);
+      await dispatch(tenancyAction.createTenancy(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.tenant-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
-      await props?.tenancyFunc?.modifyTenancy(data);
+      await dispatch(tenancyAction.modifyTenancy(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.tenant-updated-successfully') });
       actionRef.current?.reload();
     }
@@ -115,7 +115,7 @@ const Index = (props) => {
       name: t('ui.tenant-details'),
       permission: 'tenancy.details',
       click: (data) => {
-        props?.tenancyFunc?.detailsTenancy({ id: data?.id }).then((res) => {
+        dispatch(tenancyAction.detailsTenancy({ id: data?.id })).then((res) => {
           Modal.info({
             width: '90%',
             content: (
@@ -158,7 +158,7 @@ const Index = (props) => {
           okText: t('ui.confirm'),
           cancelText: t('ui.cancel'),
           onOk: () => {
-            props?.tenancyFunc?.deleteTenancy({ id: data.id, status: 1 }).then(() => {
+            dispatch(tenancyAction.deleteTenancy({ id: data.id, status: 1 })).then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.tenant-deleted-successfully') });
               actionRef.current?.reload();
             });
@@ -195,7 +195,7 @@ const Index = (props) => {
       fixed: 'right',
       width: 150,
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={record} type="menu" />,
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={record} type="menu" />,
     },
   ];
 
@@ -206,7 +206,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.tenancyFunc?.fetchTenancyList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(tenancyAction.fetchTenancyList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -214,7 +214,7 @@ const Index = (props) => {
         pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
-          <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'tenancy.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
+          <AuthControl key="add" userInfo={userInfo} list={[{ name: t('common.add'), permission: 'tenancy.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
         ]}
       />
       <DrawerForm
@@ -237,13 +237,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  tenancyFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  tenancy: PropTypes.object,
-};
-
-export default connect(
-  (state) => ({ userInfo: state?.common?.data, tenancy: state?.tenancy }),
-  (dispatch) => ({ tenancyFunc: bindActionCreators(tenancyAction, dispatch) })
-)(Index);
+export default Index;

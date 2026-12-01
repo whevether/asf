@@ -1,12 +1,9 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/country.js';
 export const fetchCountryList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/country/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_COUNTRY_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 获取国家详情

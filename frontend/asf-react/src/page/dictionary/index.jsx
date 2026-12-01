@@ -2,16 +2,18 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as dictionaryAction from 'store/actions/dictionary';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
 import { Modal, notification } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
+  const countryList = useSelector((state) => state?.common?.countryList);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
@@ -20,7 +22,7 @@ const Index = (props) => {
 
   head(t('ui.dictionary'));
 
-  const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
+  const isSuperAdmin = userInfo?.roleName?.indexOf('superadmin') > -1 && userInfo?.tenancyId === '1';
 
   const onOpenDarw = (type) => {
     if (type === 0 || type === 1) {
@@ -31,12 +33,12 @@ const Index = (props) => {
 
   const onFinish = async (data) => {
     if (drawType === 0) {
-      await props?.dictionaryFunc?.createDictionary(data);
+      await dispatch(dictionaryAction.createDictionary(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.dictionary-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
-      await props?.dictionaryFunc?.modifyDictionary(data);
+      await dispatch(dictionaryAction.modifyDictionary(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.dictionary-updated-successfully') });
       actionRef.current?.reload();
     }
@@ -50,7 +52,7 @@ const Index = (props) => {
       fieldProps: {
         placeholder: t('ui.select-tenant'),
         allowClear: true,
-        options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+        options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
       formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
@@ -61,7 +63,7 @@ const Index = (props) => {
       fieldProps: {
         placeholder: t('ui.select-member-country'),
         allowClear: true,
-        options: (props?.countryList || []).map((item) => ({ label: item.name, value: item.id })),
+        options: (countryList || []).map((item) => ({ label: item.name, value: item.id })),
       },
       formItemProps: { rules: [{ required: true, message: t('ui.member-country-is-required') }] },
     },
@@ -103,7 +105,7 @@ const Index = (props) => {
 
   const request = async (params) => {
     const { current, pageSize, ...rest } = params || {};
-    const res = await props?.dictionaryFunc?.fetchDictionaryList({ pageNo: current, pageSize, ...rest });
+    const res = await dispatch(dictionaryAction.fetchDictionaryList({ pageNo: current, pageSize, ...rest }));
     return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
   };
 
@@ -134,7 +136,7 @@ const Index = (props) => {
           okText: t('ui.confirm'),
           cancelText: t('ui.cancel'),
           onOk: () => {
-            props?.dictionaryFunc?.deleteDictionary(data.id).then(() => {
+            dispatch(dictionaryAction.deleteDictionary(data.id)).then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.dictionary-deleted-successfully') });
               actionRef.current?.reload();
             });
@@ -153,7 +155,7 @@ const Index = (props) => {
       key: 'tenancyId',
       search: false,
       render: (_, record) => {
-        const t = props?.tenancyList?.find((f) => f.id == record.tenancyId);
+        const t = tenancyList?.find((f) => f.id == record.tenancyId);
         return t?.name ?? '-';
       },
     },
@@ -174,7 +176,7 @@ const Index = (props) => {
       width: 120,
       fixed: 'right',
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={record} type="menu" />,
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={record} type="menu" />,
     },
   ];
 
@@ -193,7 +195,7 @@ const Index = (props) => {
         toolBarRender={() => [
           <AuthControl
             key="add"
-            userInfo={props?.userInfo}
+            userInfo={userInfo}
             list={[{ name: t('common.add'), permission: 'dictionary.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]}
             type="button"
           />,
@@ -219,20 +221,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  dictionaryFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  dictionary: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object),
-  countryList: PropTypes.arrayOf(Object),
-};
-
-export default connect(
-  (state) => ({
-    userInfo: state?.common?.data,
-    dictionary: state?.dictionary,
-    countryList: state?.common?.countryList,
-    tenancyList: state?.common?.tenancyList,
-  }),
-  (dispatch) => ({ dictionaryFunc: bindActionCreators(dictionaryAction, dispatch) })
-)(Index);
+export default Index;

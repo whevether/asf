@@ -1,4 +1,4 @@
-import {combineReducers} from 'redux';
+import { combineReducers } from '@reduxjs/toolkit';
 import common from './common.js';
 import account from './account.js';
 import audio from './audio.js';
@@ -14,21 +14,21 @@ import dictionary from './dictionary.js';
 import post from './post.js';
 import country from './country.js';
 import member from './member.js';
-const rootReducer = () => combineReducers({
-    common: common,
-    account: account,
-    audio: audio,
-    tenancy: tenancy,
-    department: department,
-    translate: translate,
-    dictionary: dictionary,
-    post: post,
-    role: role,
-    authApi: authApi,
-    editor: editor,
-    menu: menu,
-    permission: permission,
-    country: country,
-    member: member
+const rootReducer = combineReducers({
+  common,
+  account,
+  audio,
+  tenancy,
+  department,
+  translate,
+  dictionary,
+  post,
+  role,
+  authApi,
+  editor,
+  menu,
+  permission,
+  country,
+  member
 });
 export default rootReducer;

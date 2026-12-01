@@ -2,11 +2,9 @@ import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as permissionAction from 'store/actions/permission';
 import * as commonAction from 'store/actions/common';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
 import { Switch, notification, Modal } from 'antd';
 import { CloudSyncOutlined, ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
@@ -14,7 +12,11 @@ import { AuthControl } from 'components/index';
 import { findParentIds } from 'utils/help';
 import { useNavigate } from 'react-router';
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const permission = useSelector((state) => state?.permission);
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
@@ -27,25 +29,25 @@ const Index = (props) => {
   head(t('ui.permissions'));
 
   useEffect(() => {
-    props?.permissionFunc?.fetchPermissionList({ pageSize: 200, pageNo: 1 });
+    dispatch(permissionAction.fetchPermissionList({ pageSize: 200, pageNo: 1 }));
   }, []);
 
   const onAddTree = () => {
-    let list = props?.permission?.list || [];
+    let list = permission?.list || [];
     if (!list.some(f => f.value === '0')) {
       list = [{ label: t('ui.top-level-permission'), value: '0', children: [] }, ...list];
     }
     return list;
   };
 
-  const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
+  const isSuperAdmin = userInfo?.roleName?.indexOf('superadmin') > -1 && userInfo?.tenancyId === '1';
 
   const onOpenDarw = (type) => {
     if (type === 0 || type === 1) {
       setDrawType(type);
       setShowDarw(true);
     } else if (type === 2) {
-      props?.commonFunc?.getRoleList().then((res) => {
+      dispatch(commonAction.getRoleList()).then((res) => {
         setRoleOptions((res || []).map((item) => ({ label: item.name, value: item.id })));
         setDrawType(type);
         setShowDarw(true);
@@ -56,21 +58,21 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       data.parentId = data?.parentId?.slice(-1)[0];
-      await props?.permissionFunc?.createPermission(data);
+      await dispatch(permissionAction.createPermission(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.permission-added-successfully') });
-      props?.permissionFunc?.fetchPermissionList({ pageSize: 200 });
+      dispatch(permissionAction.fetchPermissionList({ pageSize: 200 }));
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.parentId = data?.parentId?.[data?.parentId?.length - 2];
       data.id = initFromValue.id;
-      await props?.permissionFunc?.modifyPermission(data);
+      await dispatch(permissionAction.modifyPermission(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.permission-updated-successfully') });
-      props?.permissionFunc?.fetchPermissionList({ pageSize: 200 });
+      dispatch(permissionAction.fetchPermissionList({ pageSize: 200 }));
       actionRef.current?.reload();
     } else if (drawType === 2) {
-      await props?.permissionFunc?.assignPermission({ ...data, ids: permissionIds });
+      await dispatch(permissionAction.assignPermission({ ...data, ids: permissionIds }));
       notification.success({ message: t('ui.assigned-successfully'), description: t('ui.permission-assigned-successfully') });
-      props?.permissionFunc?.fetchPermissionList({ pageSize: 200 });
+      dispatch(permissionAction.fetchPermissionList({ pageSize: 200 }));
       actionRef.current?.reload();
     }
   };
@@ -92,7 +94,7 @@ const Index = (props) => {
         fieldProps: {
           placeholder: t('ui.select-tenant'),
           allowClear: true,
-          options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+          options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
         },
         formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
       }] : []),
@@ -200,10 +202,10 @@ const Index = (props) => {
         okText: t('ui.confirm'),
         cancelText: t('ui.cancel'),
         onOk: () => {
-          props?.permissionFunc?.deletePermission(data?.id)
+          dispatch(permissionAction.deletePermission(data?.id))
             .then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.permission-deleted-successfully') });
-              props?.permissionFunc?.fetchPermissionList({ pageSize: 200 });
+              dispatch(permissionAction.fetchPermissionList({ pageSize: 200 }));
               actionRef.current?.reload();
             });
         }
@@ -220,7 +222,7 @@ const Index = (props) => {
       key: 'tenancyId',
       search: false,
       render: (text) => {
-        let data = props?.tenancyList?.find(f => f.id == text);
+        let data = tenancyList?.find(f => f.id == text);
         return <span>{data?.name}</span>;
       }
     },
@@ -252,13 +254,13 @@ const Index = (props) => {
       search: false,
       render: (text, record) => {
         let statusMap = { 0: t('ui.disabled'), 1: t('ui.enabled') };
-        return props?.userInfo?.actions?.includes('permission.modifystatus') ? (
+        return userInfo?.actions?.includes('permission.modifystatus') ? (
           <Switch
             checked={Boolean(text)}
             checkedChildren={t('ui.enabled')}
             unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
-              props?.permissionFunc?.modifyStatus({ id: record?.id, status: Number(e) }).then(() => {
+              dispatch(permissionAction.modifyStatus({ id: record?.id, status: Number(e) })).then(() => {
                 notification.success({ message: t('ui.updated-successfully'), description: t('ui.permission-status-updated-successfully') });
                 actionRef.current?.reload();
               });
@@ -282,7 +284,7 @@ const Index = (props) => {
       key: 'action',
       fixed: 'right',
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />
     }
   ];
 
@@ -305,7 +307,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.permissionFunc?.fetchPermissionList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(permissionAction.fetchPermissionList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -316,13 +318,13 @@ const Index = (props) => {
         toolBarRender={() => [
           <AuthControl
             key="add"
-            userInfo={props?.userInfo}
+            userInfo={userInfo}
             list={[{ name: t('common.add'), permission: 'permission.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]}
             type="button"
           />,
           <AuthControl
             key="assign"
-            userInfo={props?.userInfo}
+            userInfo={userInfo}
             list={[{
               name: t('ui.assign-permissions-to-role'),
               permission: 'permission.assignpermission',
@@ -362,18 +364,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  permissionFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  commonFunc: PropTypes.object,
-  permission: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object)
-};
-
-export default connect(
-  state => ({ userInfo: state?.common?.data, permission: state?.permission, tenancyList: state?.common?.tenancyList }),
-  dispatch => ({
-    permissionFunc: bindActionCreators(permissionAction, dispatch),
-    commonFunc: bindActionCreators(commonAction, dispatch)
-  })
-)(Index);
+export default Index;

@@ -19,7 +19,6 @@ export default defineConfig(({ mode }) => {
   publicDir: "public",
   resolve: {
     alias: [{ find: "components", replacement: pathResolve("src/components/") },
-    { find: "constants", replacement: pathResolve("src/store/constants/") },
     { find: "actions", replacement: pathResolve("src/store/actions/") },
     { find: "reducers", replacement: pathResolve("src/store/reducers/") },
     { find: "router", replacement: pathResolve("src/router/") },
@@ -101,7 +100,7 @@ export default defineConfig(({ mode }) => {
       //   'react',
       //   'react-dom',
       //   'react-router',
-      //   'redux',
+      //   '@reduxjs/toolkit',
       //   'react-redux',
       //   'axios',
       //   'echarts'

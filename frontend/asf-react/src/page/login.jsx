@@ -1,19 +1,19 @@
 import React, { useEffect, useState } from 'react';
 // import {setCookie} from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as loginAction from 'store/actions/login';
 import { Tabs, Tooltip } from 'antd';
 import { ProForm, ProFormCheckbox, ProFormSelect, ProFormText } from '@ant-design/pro-components';
 import { UserOutlined, LockOutlined, GithubOutlined } from '@ant-design/icons';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { setCookie, getCookie } from 'utils/storage';
 import { setToken } from 'utils/request';
 import { head } from 'utils/head';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import * as commonAction from 'store/actions/common';
-const Login = (props) => {
+const Login = () => {
+  const dispatch = useDispatch();
+  const tenancyList = useSelector((state) => state.common.tenancyList);
   const [zindex, setZindex] = useState({});
   const { t } = useTranslation();
   let navigate = useNavigate();
@@ -34,11 +34,11 @@ const Login = (props) => {
   }, []);
   const onFinish = async (values) => {
     try {
-      const session = await props.loginFunc.loginUser({ ...values, loginType: type });
+      const session = await dispatch(loginAction.loginUser({ ...values, loginType: type }));
       setCookie('token', session?.token);
       setCookie('refreshToken', session?.refreshToken);
       setToken(session?.token);
-      await props.commonFunc.fetchUserInfo();
+      await dispatch(commonAction.fetchUserInfo());
       handleGoNav('/');
       return true;
     } catch {
@@ -73,7 +73,7 @@ const Login = (props) => {
             name="tenancyId"
             rules={[{ required: true, message: t('ui.select-a-tenant-to-sign-in') }]}
             placeholder={t('ui.select-a-tenant-to-sign-in.field')}
-            options={(props.tenancyList || []).map(({ id, name }) => ({ value: id, label: name }))}
+            options={(tenancyList || []).map(({ id, name }) => ({ value: id, label: name }))}
           />
           {type === 'account' && (
             <ProFormText
@@ -122,20 +122,5 @@ const Login = (props) => {
     </div>
   );
 };
-Login.propTypes = {
-  tenancyList: PropTypes.arrayOf(Object),
-  loginFunc: PropTypes.object,
-  commonFunc: PropTypes.object
-};
-const mapStateToProps = (state) => {
-  return {
-    tenancyList: state.common.tenancyList
-  };
-};
-const mapDispatchToProps = (dispatch) => {
-  return {
-    loginFunc: bindActionCreators(loginAction, dispatch),
-    commonFunc: bindActionCreators(commonAction,dispatch)
-  };
-};
-export default connect(mapStateToProps, mapDispatchToProps)(Login);
+
+export default Login;

@@ -1,6 +1,6 @@
 # ASF React 管理端
 
-基于 React 19、Ant Design 6、Redux 和 React Router 的多租户管理端，提供角色及按钮权限控制、会员查询、资料审核和财务记录页面。
+基于 React 19、Ant Design 6、Redux Toolkit 和 React Router 的多租户管理端，提供角色及按钮权限控制、会员查询、资料审核和财务记录页面。
 
 ## 安装与运行
 
@@ -13,7 +13,7 @@
 - `npm run build:prod`：构建 Webpack 生产包并启动本地预览。
 - `npm test -- --runInBand --watchman=false`：运行 Jest 测试。
 
-API 地址和 AES 配置来自当前模式的 `.env` 文件。Vite 与 Webpack 均保留独立构建入口，Redux 创建和请求拦截使用共享实现。
+API 地址和 AES 配置来自当前模式的 `.env` 文件。Vite 与 Webpack 均保留独立构建入口，Redux Toolkit Store 和请求拦截由两个入口共用。
 
 业务响应采用 `status: 200` 和 `data`，其它状态均作为失败处理。中英文界面设置同步写入 `Accept-Language` 请求头。
 

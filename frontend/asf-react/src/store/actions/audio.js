@@ -1,13 +1,10 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/audio.js';
 // 获取权限列表
 export const fetchAudioList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/audio/getloglist',{
     params: params
   });
-  dispatch({
-    type: types.GET_AUDIO_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 删除日志

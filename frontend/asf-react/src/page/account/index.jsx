@@ -2,11 +2,9 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as accountAction from 'store/actions/account';
 import * as commonAction from 'store/actions/common';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { notification, Switch, Modal, Upload, Image, Tooltip } from 'antd';
 import { ExclamationCircleOutlined, InboxOutlined, PlusCircleOutlined, DeleteOutlined } from '@ant-design/icons';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
@@ -15,7 +13,10 @@ import { useNavigate } from 'react-router';
 
 const MODIFY_USERNAME = 9;
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
@@ -29,13 +30,13 @@ const Index = (props) => {
 
   head(t('ui.accounts'));
 
-  const hasSuperAdminRole = props?.userInfo?.roleName?.split(',').includes('superadmin');
-  const isSuperAdmin = hasSuperAdminRole && props?.userInfo?.tenancyId === '1';
+  const hasSuperAdminRole = userInfo?.roleName?.split(',').includes('superadmin');
+  const isSuperAdmin = hasSuperAdminRole && userInfo?.tenancyId === '1';
   const toOptions = (list) => (list || []).map((item) => ({ label: item.name, value: item.id }));
 
   const onOpenDarw = (type) => {
     if (type === 0 || type === 1) {
-      Promise.all([props?.commonFunc?.getDepartmentList(), props?.commonFunc?.getPostList()])
+      Promise.all([dispatch(commonAction.getDepartmentList()), dispatch(commonAction.getPostList())])
         .then(res => {
           setDepartmentTree(res[0] || []);
           setPostOptions(toOptions(res[1]));
@@ -43,19 +44,19 @@ const Index = (props) => {
           setShowDarw(true);
         });
     } else if (type === 2) {
-      props?.commonFunc?.getRoleList().then(res => {
+      dispatch(commonAction.getRoleList()).then(res => {
         setRoleOptions(toOptions(res));
         setDrawType(type);
         setShowDarw(true);
       });
     } else if (type === 3) {
-      props?.commonFunc?.getDepartmentList().then(res => {
+      dispatch(commonAction.getDepartmentList()).then(res => {
         setDepartmentTree(res || []);
         setDrawType(type);
         setShowDarw(true);
       });
     } else if (type === 4) {
-      props?.commonFunc?.getPostList().then(res => {
+      dispatch(commonAction.getPostList()).then(res => {
         setPostOptions(toOptions(res));
         setDrawType(type);
         setShowDarw(true);
@@ -69,48 +70,48 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       data.departmentId = data.departmentId?.slice(-1)[0];
-      await props?.accountFunc?.createAccount(data);
+      await dispatch(accountAction.createAccount(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.account-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.departmentId = data.departmentId?.slice(-1)[0];
       data.id = initFromValue.id;
-      await props?.accountFunc?.modifyAccount(data);
+      await dispatch(accountAction.modifyAccount(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.account-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 2) {
       data.id = initFromValue.id;
-      await props?.accountFunc?.assignAccountRole(data);
+      await dispatch(accountAction.assignAccountRole(data));
       notification.success({ message: t('ui.assign-role'), description: t('ui.role-assigned-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 3) {
       data.id = initFromValue.id;
       data.departmentId = data.departmentId?.slice(-1)[0];
-      await props?.accountFunc?.assignAccountDepartment(data);
+      await dispatch(accountAction.assignAccountDepartment(data));
       notification.success({ message: t('ui.assign-department'), description: t('ui.department-assigned-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 4) {
       data.id = initFromValue.id;
-      await props?.accountFunc?.assignAccountPost(data);
+      await dispatch(accountAction.assignAccountPost(data));
       notification.success({ message: t('ui.assign-position'), description: t('ui.position-assigned-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 5) {
       data.id = initFromValue.id;
-      await props?.accountFunc?.resetAccountPassword(data);
+      await dispatch(accountAction.resetAccountPassword(data));
       notification.success({ message: t('ui.edit-password'), description: t('ui.password-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 6) {
       data.id = initFromValue.id;
-      await props?.accountFunc?.modifyAccountTelPhone(data);
+      await dispatch(accountAction.modifyAccountTelPhone(data));
       notification.success({ message: t('ui.edit-phone'), description: t('ui.phone-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 7) {
       data.id = initFromValue.id;
-      await props?.accountFunc?.modifyAccountEmail(data);
+      await dispatch(accountAction.modifyAccountEmail(data));
       notification.success({ message: t('ui.change-email'), description: t('ui.email-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === MODIFY_USERNAME) {
-      await props.accountFunc.modifyAccountUsername({ id: initFromValue.id, userName: data.userName.trim() });
+      await dispatch(accountAction.modifyAccountUsername({ id: initFromValue.id, userName: data.userName.trim() }));
       notification.success({ message: t('account.username.updated') });
       actionRef.current?.reload();
     }
@@ -123,7 +124,7 @@ const Index = (props) => {
     fieldProps: {
       placeholder: t('ui.select-tenant'),
       allowClear: true,
-      options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+      options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
     },
     formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
   };
@@ -317,7 +318,7 @@ const Index = (props) => {
           okText: t('ui.confirm'),
           cancelText: t('ui.cancel'),
           onOk: () => {
-            props?.accountFunc?.deleteAccount(data?.id).then(() => {
+            dispatch(accountAction.deleteAccount(data?.id)).then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.user-deleted-successfully') });
               actionRef.current?.reload();
             });
@@ -348,7 +349,7 @@ const Index = (props) => {
       key: 'tenancyId',
       search: false,
       render: (text) => {
-        let d = props?.tenancyList?.find(f => f.id == text);
+        let d = tenancyList?.find(f => f.id == text);
         return <span>{d?.name}</span>;
       }
     },
@@ -382,13 +383,13 @@ const Index = (props) => {
       valueEnum: { 0: { text: t('ui.disabled') }, 1: { text: t('ui.enabled') } },
       render: (text, record) => {
         let statusMap = { 0: t('ui.disabled'), 1: t('ui.enabled') };
-        return props?.userInfo?.actions?.includes('account.modifystatus') ? (
+        return userInfo?.actions?.includes('account.modifystatus') ? (
           <Switch
             checked={Boolean(text)}
             checkedChildren={t('ui.enabled')}
             unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
-              props?.accountFunc?.modifyAccountStatus({ id: record?.id, status: Number(e) }).then(() => {
+              dispatch(accountAction.modifyAccountStatus({ id: record?.id, status: Number(e) })).then(() => {
                 notification.success({ message: t('ui.updated-successfully'), description: t('ui.account-status-updated-successfully') });
                 actionRef.current?.reload();
               });
@@ -421,7 +422,7 @@ const Index = (props) => {
       key: 'action',
       fixed: 'right',
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />
     }
   ];
 
@@ -444,7 +445,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.accountFunc?.fetchAccountList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(accountAction.fetchAccountList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -454,7 +455,7 @@ const Index = (props) => {
         toolBarRender={() => [
           <AuthControl
             key="add"
-            userInfo={props?.userInfo}
+            userInfo={userInfo}
             list={[{ name: t('common.add'), permission: 'account.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]}
             type="button"
           />
@@ -492,12 +493,12 @@ const Index = (props) => {
               let formData = new FormData();
               formData.append('file', obj.file);
               formData.append('type', 'avatar');
-              props?.commonFunc?.upload(formData).then(res => {
+              dispatch(commonAction.upload(formData)).then(res => {
                 if (!res?.length) {
                   notification.error({ message: t('ui.select-an-avatar-to-upload') });
                   return;
                 }
-                props?.accountFunc?.modifyAccountAvatar({ id: account?.id, avatar: res[0]?.url }).then(() => {
+                dispatch(accountAction.modifyAccountAvatar({ id: account?.id, avatar: res[0]?.url })).then(() => {
                   actionRef.current?.reload();
                   setAccount(null);
                 });
@@ -519,18 +520,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  accountFunc: PropTypes.object,
-  commonFunc: PropTypes.object,
-  account: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object),
-  userInfo: PropTypes.object
-};
-
-export default connect(
-  state => ({ account: state?.account, userInfo: state?.common?.data, tenancyList: state?.common?.tenancyList }),
-  dispatch => ({
-    accountFunc: bindActionCreators(accountAction, dispatch),
-    commonFunc: bindActionCreators(commonAction, dispatch)
-  })
-)(Index);
+export default Index;

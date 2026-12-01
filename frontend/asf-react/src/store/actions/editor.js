@@ -1,21 +1,15 @@
-import * as types from 'constants/types';
+import { setList, setTitles } from '../reducers/editor.js';
 // 获取富文本分页列表
 export const getList = (params) => async (dispatch,getState,api)=>{
   const res = await api.get('/asf/editor/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_EDITOR_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
 };
 // 获取富文本标题列表
 export const getEditorList = () => async (dispatch,getState,api)=>{
   const res = await api.get('/asf/editor/getlists');
-  dispatch({
-    type: types.GET_EDITOR_LISTTITLE,
-    payload: res?.data
-  });
+  dispatch(setTitles(res?.data));
 };
 // 修改富文本
 export const createEditor = (params) => async (dispatch,getState,api) => {

@@ -2,15 +2,13 @@ import React, { useMemo, useCallback, useEffect } from 'react';
 import { ProLayout, PageContainer } from '@ant-design/pro-components';
 import { useLocation, useNavigate, Outlet, Link, Navigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
-import * as commonAction from 'store/actions/common';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchUserInfo } from 'store/actions/common';
 import { getCookie } from 'utils/storage';
 import { setToken } from 'utils/request';
 import { convertBackendMenuToPro, flattenMenuItems } from 'utils/menuUtils';
 import RightContent from './RightContent';
 import MultiTab, { useMultiTab } from './MultiTab';
-import PropTypes from 'prop-types';
 import LoadingOverlay from 'components/LoadingOverlay';
 
 // Webpack 通过 DefinePlugin 注入 __VITE_APP_WATERMARK_TEXT__；Vite 从 .env 注入 import.meta.env.VITE_APP_WATERMARK_TEXT
@@ -31,12 +29,12 @@ function grantedPermission(menu, pathname) {
 
 const STORAGE_KEY = 'pro_layout_collapsed';
 
-function ProLayoutWrapper(props) {
+function ProLayoutWrapper() {
+  const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const { common } = props;
-  const userinfo = common?.data;
+  const userinfo = useSelector((state) => state.common.data);
   const permissionMenu = userinfo?.permissionMenu;
   const layoutLocale = i18n.language?.toLowerCase() === 'en' ? 'en-US' : 'zh-CN';
 
@@ -81,7 +79,7 @@ function ProLayoutWrapper(props) {
       return;
     }
     setToken(getCookie('token'));
-    props.fetchUserInfo();
+    dispatch(fetchUserInfo());
   }, []);
 
   if (!userinfo) {
@@ -132,12 +130,4 @@ function ProLayoutWrapper(props) {
   return layoutContent;
 }
 
-ProLayoutWrapper.propTypes = {
-  common: PropTypes.object,
-  fetchUserInfo: PropTypes.func,
-};
-
-export default connect(
-  (state) => ({ common: state?.common }),
-  (dispatch) => bindActionCreators(commonAction, dispatch)
-)(ProLayoutWrapper);
+export default ProLayoutWrapper;

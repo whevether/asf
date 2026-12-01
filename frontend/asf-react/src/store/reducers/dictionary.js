@@ -1,16 +1,6 @@
-import * as types from 'constants/types';
-let initState = {
-  list: [],
-  listTotal: 0
-};
-export default function dictionary(state = initState, action){
-  switch(action.type){
-    case types.GET_DICTIONARY_LIST:
-      if(action.payload){
-        return {...state,list:action?.payload?.data,listTotal: action.payload.totalCount};
-      }
-      break;
-    default:
-      return state;
-  }
-}
+import createListSlice from './createListSlice.js';
+
+const slice = createListSlice('dictionary');
+
+export const { setList } = slice.actions;
+export default slice.reducer;

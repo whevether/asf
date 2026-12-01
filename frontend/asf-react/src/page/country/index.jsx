@@ -2,16 +2,16 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as countryAction from 'store/actions/country';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
 import { Modal, notification, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
   const { t } = useTranslation();
   const actionRef = useRef();
   const loadingDetails = useRef(false);
@@ -30,7 +30,7 @@ const Index = (props) => {
     if (loadingDetails.current) return;
     loadingDetails.current = true;
     try {
-      const details = await props.countryFunc.getCountryDetails(id);
+      const details = await dispatch(countryAction.getCountryDetails(id));
       if (!details) return;
       setInitFromValue(details);
       onOpenDarw(type);
@@ -43,12 +43,12 @@ const Index = (props) => {
 
   const onFinish = async (data) => {
     if (drawType === 0) {
-      await props?.countryFunc?.createCountry(data);
+      await dispatch(countryAction.createCountry(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.country-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
-      await props?.countryFunc?.modifyCountry(data);
+      await dispatch(countryAction.modifyCountry(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.country-updated-successfully') });
       actionRef.current?.reload();
     }
@@ -104,7 +104,7 @@ const Index = (props) => {
           okText: t('ui.confirm'),
           cancelText: t('ui.cancel'),
           onOk: () => {
-            props?.countryFunc?.deleteCountry(data.id).then(() => {
+            dispatch(countryAction.deleteCountry(data.id)).then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.country-deleted-successfully') });
               actionRef.current?.reload();
             });
@@ -151,7 +151,7 @@ const Index = (props) => {
       fixed: 'right',
       width: 120,
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={record} type="menu" />,
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={record} type="menu" />,
     },
   ];
 
@@ -162,7 +162,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.countryFunc?.fetchCountryList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(countryAction.fetchCountryList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -172,7 +172,7 @@ const Index = (props) => {
         toolBarRender={() => [
           <AuthControl
             key="add"
-            userInfo={props?.userInfo}
+            userInfo={userInfo}
             list={[{ name: t('common.add'), permission: 'country.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]}
             type="button"
           />,
@@ -203,18 +203,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  countryFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  country: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object),
-};
-
-export default connect(
-  (state) => ({
-    userInfo: state?.common?.data,
-    country: state?.country,
-    tenancyList: state?.common?.tenancyList,
-  }),
-  (dispatch) => ({ countryFunc: bindActionCreators(countryAction, dispatch) })
-)(Index);
+export default Index;

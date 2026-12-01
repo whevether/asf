@@ -5,27 +5,28 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { head } from 'utils/head';
 import * as accountAction from 'store/actions/account';
 import * as commonAction from 'store/actions/common';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router';
 import { AppstoreAddOutlined, AimOutlined, FieldTimeOutlined, PhoneOutlined, AlignCenterOutlined, UsergroupDeleteOutlined, UserOutlined, UserSwitchOutlined, BankOutlined, InboxOutlined } from '@ant-design/icons';
 import PropTypes from 'prop-types';
 import { timeToDate } from 'utils/storage';
 import { ProTableCompat } from 'components/index';
-const Details = (props) => {
+const Details = ({ ownAccount }) => {
+  const dispatch = useDispatch();
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [searchParams] = useSearchParams();
-  const accountId = props.ownAccount ? null : searchParams.get('id');
+  const accountId = ownAccount ? null : searchParams.get('id');
 
   const loadDetails = async () => {
     setLoading(true);
     try {
-      const result = props.ownAccount
-        ? await props.accountFunc.getAccountProfile()
-        : await props.accountFunc.getAccountDetails({ id: accountId });
+      const result = ownAccount
+        ? await dispatch(accountAction.getAccountProfile())
+        : await dispatch(accountAction.getAccountDetails({ id: accountId }));
       setDetails(result);
     } catch {
       // 请求拦截器会提示错误。
@@ -36,7 +37,7 @@ const Details = (props) => {
   useEffect(() => {
     setDetails(null);
     loadDetails();
-  }, [accountId, props.ownAccount]);
+  }, [accountId, ownAccount]);
   const mapSex = {
     0: t('ui.unknown'),
     1: t('ui.male'),
@@ -57,7 +58,7 @@ const Details = (props) => {
     width: 150,
     key: 'tenancyId',
     render: (text) => {
-      let data = props.tenancyList?.find(f => f.id == text);
+      let data = tenancyList?.find(f => f.id == text);
       return <span>{data?.name}</span>;
     }
   }, {
@@ -102,7 +103,7 @@ const Details = (props) => {
     width: 150,
     key: 'tenancyId',
     render: (text) => {
-      let data = props.tenancyList?.find(f => f.id == text);
+      let data = tenancyList?.find(f => f.id == text);
       return <span>{data?.name}</span>;
     }
   }, {
@@ -134,7 +135,7 @@ const Details = (props) => {
   }];
   return (
     <div className="account-details">
-      {head(t(props.ownAccount ? 'common.user.center' : 'ui.account-details'))}
+      {head(t(ownAccount ? 'common.user.center' : 'ui.account-details'))}
       <Row gutter={24}>
         <Col lg={8} md={24} sm={24}>
           <ProCard variant="borderless" style={{ marginBottom: 24 }} loading={loading}>
@@ -220,13 +221,13 @@ const Details = (props) => {
           let formData = new FormData();
           formData.append('file', obj.file);
           formData.append('type', 'avatar');
-          props?.commonFunc?.upload(formData)
+          dispatch(commonAction.upload(formData))
             .then(res => {
               if (res?.length <= 0) {
                 notification.error({ message: t('ui.select-an-avatar-to-upload') });
                 return;
               }
-              props?.accountFunc.modifyAccountAvatar({ id: details?.id, avatar: res[0]?.url })
+              dispatch(accountAction.modifyAccountAvatar({ id: details?.id, avatar: res[0]?.url }))
                 .then(() => {
                   loadDetails();
                   setShowModal(false);
@@ -251,17 +252,6 @@ const Details = (props) => {
 
 Details.propTypes = {
   ownAccount: PropTypes.bool,
-  accountFunc: PropTypes.object,
-  commonFunc: PropTypes.object,
-  account: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object)
 };
-export default connect(state => ({
-  account: state?.account,
-  tenancyList: state?.common?.tenancyList
-}), dispatch => {
-  return {
-    accountFunc: bindActionCreators(accountAction, dispatch),
-    commonFunc: bindActionCreators(commonAction, dispatch)
-  };
-})(Details);
+
+export default Details;

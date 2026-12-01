@@ -1,12 +1,9 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/department.js';
 export const fetchDepartmentList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/department/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_DEPARTMENT_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 添加部门

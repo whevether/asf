@@ -2,16 +2,16 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as audioAction from 'store/actions/audio';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { ProTable } from '@ant-design/pro-components';
 import { notification } from 'antd';
 import { CloudSyncOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 
-const LogsList = (props) => {
+const LogsList = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -24,7 +24,7 @@ const LogsList = (props) => {
       isAction: true,
       permission: 'audio.deletelog',
       click: (data) => {
-        props?.audioFunc?.deleteAudio({ ids: [data.key] }).then(() => {
+        dispatch(audioAction.deleteAudio({ ids: [data.key] })).then(() => {
           notification.success({ message: t('ui.deleted-successfully'), description: t('ui.log-deleted-successfully') });
           actionRef.current?.reload();
         });
@@ -79,13 +79,13 @@ const LogsList = (props) => {
       key: 'action',
       fixed: 'right',
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />,
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />,
     },
   ];
 
   const request = async (params) => {
     const { current, pageSize, ...rest } = params || {};
-    const res = await props?.audioFunc?.fetchAudioList({ pageNo: current, pageSize, ...rest });
+    const res = await dispatch(audioAction.fetchAudioList({ pageNo: current, pageSize, ...rest }));
     return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
   };
 
@@ -109,7 +109,7 @@ const LogsList = (props) => {
         toolBarRender={() => [
           <AuthControl
             key="batch"
-            userInfo={props?.userInfo}
+            userInfo={userInfo}
             list={[{
               name: t('ui.bulk-delete'),
               permission: 'audio.deletelog',
@@ -121,7 +121,7 @@ const LogsList = (props) => {
                   notification.error({ message: t('ui.select-logs-to-delete') });
                   return;
                 }
-                props?.audioFunc?.deleteAudio({ ids: selectedRowKeys }).then(() => {
+                dispatch(audioAction.deleteAudio({ ids: selectedRowKeys })).then(() => {
                   setSelectedRowKeys([]);
                   notification.success({ message: t('ui.deleted-successfully'), description: t('ui.log-deleted-successfully') });
                   actionRef.current?.reload();
@@ -136,13 +136,4 @@ const LogsList = (props) => {
   );
 };
 
-LogsList.propTypes = {
-  audioFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  audio: PropTypes.object,
-};
-
-export default connect(
-  (state) => ({ userInfo: state?.common?.data, audio: state?.audio }),
-  (dispatch) => ({ audioFunc: bindActionCreators(audioAction, dispatch) })
-)(LogsList);
+export default LogsList;

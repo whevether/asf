@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import React, { Fragment, useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import * as permissionAction from 'store/actions/permission';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { timeToDate } from 'utils/storage';
 import { useSearchParams } from 'react-router';
 import { head } from 'utils/head';
@@ -12,7 +10,10 @@ import { BetaSchemaForm, DrawerForm, ProDescriptions } from '@ant-design/pro-com
 import { ProTableCompat, AuthControl } from 'components/index';
 import * as apiAuthAction from 'store/actions/authApi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-const Details = (props) => {
+const Details = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   let [searchParams] = useSearchParams();
   const [details, setDetails] = useState(null);
@@ -20,7 +21,7 @@ const Details = (props) => {
   const [initFromValue, setInitFromValue] = useState(null);
   const [permissionTree, setPermissionTree] = useState([]);
   useEffect(() => {
-    props?.permissionFunc?.detailsPermission({ id: searchParams.get('id') })
+    dispatch(permissionAction.detailsPermission({ id: searchParams.get('id') }))
       .then(res => {
         setDetails(res);
       });
@@ -30,7 +31,7 @@ const Details = (props) => {
     2: t('ui.menu-item'),
     3: t('ui.function')
   };
-  const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
+  const isSuperAdmin = userInfo?.roleName?.indexOf('superadmin') > -1 && userInfo?.tenancyId === '1';
   const yesNoOptions = [{ label: t('ui.no'), value: 0 }, { label: t('ui.yes'), value: 1 }];
   const httpMethodOptions = [
     { label: 'get', value: 'get' },
@@ -40,7 +41,7 @@ const Details = (props) => {
   ];
 
   const onOpenDarw = () => {
-    props?.permissionFunc?.fetchPermissionList({ pageSize: 9999 })
+    dispatch(permissionAction.fetchPermissionList({ pageSize: 9999 }))
       .then(res => {
         setPermissionTree(Array.isArray(res) ? res : (res?.data || []));
         setShowDarw(true);
@@ -55,7 +56,7 @@ const Details = (props) => {
       fieldProps: {
         placeholder: t('ui.select-tenant'),
         allowClear: true,
-        options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+        options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
       formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
@@ -160,14 +161,14 @@ const Details = (props) => {
         okText: t('ui.confirm'),
         cancelText: t('ui.cancel'),
         onOk: () => {
-          props?.apiAuthFunc.deleteApi(data?.id)
+          dispatch(apiAuthAction.deleteApi(data?.id))
             .then(() => {
               notification['success']({
                 message: t('ui.deleted-successfully'),
                 description: t('ui.api-deleted-successfully')
               });
               setTimeout(() => {
-                props?.permissionFunc?.detailsPermission({ id: searchParams.get('id') })
+                dispatch(permissionAction.detailsPermission({ id: searchParams.get('id') }))
                   .then(res => {
                     setDetails(res);
                   });
@@ -189,7 +190,7 @@ const Details = (props) => {
     width: 100,
     key: 'tenancyId',
     render: (text) => {
-      let data = props?.tenancyList.find(f => f.id == text);
+      let data = tenancyList?.find(f => f.id == text);
       return <span>{data?.name}</span>;
     }
   }, {
@@ -212,14 +213,14 @@ const Details = (props) => {
         0: t('ui.disabled'),
         1: t('ui.enabled')
       };
-      return props?.userInfo.actions.includes('api.modifystatus') ? <Switch checked={Boolean(text)} checkedChildren={t('ui.enabled')}
+      return userInfo.actions.includes('api.modifystatus') ? <Switch checked={Boolean(text)} checkedChildren={t('ui.enabled')}
         unCheckedChildren={t('ui.disabled')} onChange={(e) => {
-          props?.apiAuthFunc?.modifyStatus({ id: record?.id, status: Number(e) }).then(() => {
+          dispatch(apiAuthAction.modifyStatus({ id: record?.id, status: Number(e) })).then(() => {
             notification['success']({
               message: t('ui.updated-successfully'),
               description: t('ui.api-status-updated-successfully')
             });
-            props?.permissionFunc?.detailsPermission({ id: searchParams.get('id') })
+            dispatch(permissionAction.detailsPermission({ id: searchParams.get('id') }))
               .then(res => {
                 setDetails(res);
               });
@@ -292,7 +293,7 @@ const Details = (props) => {
     fixed: 'right',
 
     render: (record) => {
-      return ( <AuthControl userInfo={props?.userInfo} list={list} record={record} type="menu" />);
+      return ( <AuthControl userInfo={userInfo} list={list} record={record} type="menu" />);
     }
   }];
   //提交表单
@@ -300,13 +301,13 @@ const Details = (props) => {
     data.permissionId = data?.permissionId.slice(-1)[0];
     data.httpMethods = data?.httpMethods.join(',');
     data.id = initFromValue.id;
-    await props?.apiAuthFunc?.modifyApi(data);
+    await dispatch(apiAuthAction.modifyApi(data));
     notification.success({
       message: t('ui.updated-successfully'),
       description: t('ui.api-updated-successfully')
     });
     setTimeout(() => {
-      props?.permissionFunc?.detailsPermission({ id: searchParams.get('id') })
+      dispatch(permissionAction.detailsPermission({ id: searchParams.get('id') }))
         .then(res => {
           setDetails(res);
         });
@@ -373,21 +374,5 @@ const Details = (props) => {
     </div>
   );
 };
-Details.propTypes = {
-  permissionFunc: PropTypes.object,
-  apiAuthFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  permission: PropTypes.object,
-  authApi: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object)
-};
-export default connect(state => ({
-  userInfo: state?.common?.data,
-  permission: state?.permission,
-  tenancyList: state?.common?.tenancyList
-}), dispatch => {
-  return {
-    apiAuthFunc: bindActionCreators(apiAuthAction, dispatch),
-    permissionFunc: bindActionCreators(permissionAction, dispatch)
-  };
-})(Details);
+
+export default Details;

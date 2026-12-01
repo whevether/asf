@@ -1,12 +1,9 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/role.js';
 export const fetchRoleList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/role/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_ROLE_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 添加角色

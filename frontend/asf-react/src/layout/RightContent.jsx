@@ -3,7 +3,7 @@ import { Avatar, Dropdown, message, Tooltip } from 'antd';
 import { removeCookie } from 'utils/storage';
 import { axiosInstance, setToken } from 'utils/request';
 import { useNavigate } from 'react-router';
-import * as types from 'constants/types';
+import { setUserData } from 'store/reducers/common.js';
 import {
   LogoutOutlined,
   GlobalOutlined,
@@ -45,7 +45,7 @@ export default function RightContent({ userinfo }) {
     }
     setToken('');
     removeCookie(['token', 'refreshToken']);
-    dispatch({ type: types.FETCH_USER_DATA, payload: null });
+    dispatch(setUserData(null));
     handleGoNav('/login');
   };
 

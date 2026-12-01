@@ -2,16 +2,17 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as postAction from 'store/actions/post';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
 import { Modal, notification, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
@@ -20,7 +21,7 @@ const Index = (props) => {
 
   head(t('ui.positions'));
 
-  const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
+  const isSuperAdmin = userInfo?.roleName?.indexOf('superadmin') > -1 && userInfo?.tenancyId === '1';
 
   const onOpenDarw = (type) => {
     if (type === 0 || type === 1) {
@@ -31,12 +32,12 @@ const Index = (props) => {
 
   const onFinish = async (data) => {
     if (drawType === 0) {
-      await props?.postFunc?.createPost(data);
+      await dispatch(postAction.createPost(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.position-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
-      await props?.postFunc?.modifyPost(data);
+      await dispatch(postAction.modifyPost(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.position-updated-successfully') });
       actionRef.current?.reload();
     }
@@ -50,7 +51,7 @@ const Index = (props) => {
       fieldProps: {
         placeholder: t('ui.select-tenant'),
         allowClear: true,
-        options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+        options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
       formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
@@ -128,7 +129,7 @@ const Index = (props) => {
           okText: t('ui.confirm'),
           cancelText: t('ui.cancel'),
           onOk: () => {
-            props?.postFunc?.deletePost(data.id).then(() => {
+            dispatch(postAction.deletePost(data.id)).then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.position-deleted-successfully') });
               actionRef.current?.reload();
             });
@@ -146,7 +147,7 @@ const Index = (props) => {
       width: 100,
       key: 'tenancyId',
       search: false,
-      render: (_, r) => props?.tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
+      render: (_, r) => tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
     },
     { title: t('ui.position-name'), dataIndex: 'name', key: 'name', width: 120 },
     { title: t('ui.sort-order'), dataIndex: 'sort', key: 'sort', width: 80, search: false },
@@ -173,7 +174,7 @@ const Index = (props) => {
       width: 150,
       fixed: 'right',
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={record} type="menu" />,
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={record} type="menu" />,
     },
   ];
 
@@ -184,7 +185,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.postFunc?.fetchPostList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(postAction.fetchPostList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -192,7 +193,7 @@ const Index = (props) => {
         pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
-          <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'post.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
+          <AuthControl key="add" userInfo={userInfo} list={[{ name: t('common.add'), permission: 'post.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
         ]}
       />
       <DrawerForm
@@ -215,14 +216,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  postFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  post: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object),
-};
-
-export default connect(
-  (state) => ({ userInfo: state?.common?.data, post: state?.post, tenancyList: state?.common?.tenancyList }),
-  (dispatch) => ({ postFunc: bindActionCreators(postAction, dispatch) })
-)(Index);
+export default Index;

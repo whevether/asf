@@ -2,12 +2,10 @@ import { useTranslation } from 'react-i18next';
 import React, { Fragment, useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as menuAction from 'store/actions/menu';
 import * as permissionAction from 'store/actions/permission';
 import * as translateAction from 'store/actions/translate';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Switch, notification, Modal, Tag } from 'antd';
 import { createFromIconfontCN, ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
@@ -18,7 +16,10 @@ const IconFont = createFromIconfontCN({
   scriptUrl: ['https://at.alicdn.com/t/c/font_2384333_l1re7fqml8.js']
 });
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
@@ -29,14 +30,14 @@ const Index = (props) => {
 
   head(t('ui.menus'));
 
-  const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
+  const isSuperAdmin = userInfo?.roleName?.indexOf('superadmin') > -1 && userInfo?.tenancyId === '1';
   const yesNoOptions = [{ label: t('ui.no'), value: 0 }, { label: t('ui.yes'), value: 1 }];
 
   const onOpenDarw = (type, data) => {
     if (type === 0 || type === 1) {
       Promise.all([
-        props?.translateFunc?.fetchTranslateList({ page: 1, pageSize: 500 }),
-        props?.permissionFunc?.fetchPermissionList({ pageNo: 1, pageSize: 200 })
+        dispatch(translateAction.fetchTranslateList({ page: 1, pageSize: 500 })),
+        dispatch(permissionAction.fetchPermissionList({ pageNo: 1, pageSize: 200 }))
       ]).then(res => {
         setDrawType(type);
         const permList = Array.isArray(res[1]) ? res[1] : (res[1]?.data || []);
@@ -73,13 +74,13 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       data.permissionId = data?.permissionId?.slice(-1)[0];
-      await props?.menuFunc?.createMenu(data);
+      await dispatch(menuAction.createMenu(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.menu-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.permissionId = data?.permissionId?.[data?.permissionId?.length - 1];
       data.id = initFromValue.id;
-      await props?.menuFunc?.modifyMenu(data);
+      await dispatch(menuAction.modifyMenu(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.menu-updated-successfully') });
       actionRef.current?.reload();
     }
@@ -93,7 +94,7 @@ const Index = (props) => {
       fieldProps: {
         placeholder: t('ui.select-tenant'),
         allowClear: true,
-        options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+        options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
       formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
@@ -226,7 +227,7 @@ const Index = (props) => {
         okText: t('ui.confirm'),
         cancelText: t('ui.cancel'),
         onOk: () => {
-          props?.menuFunc?.deleteMenu(data?.id)
+          dispatch(menuAction.deleteMenu(data?.id))
             .then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.menu-deleted-successfully') });
               actionRef.current?.reload();
@@ -245,7 +246,7 @@ const Index = (props) => {
       key: 'tenancyId',
       search: false,
       render: (text) => {
-        let d = props?.tenancyList?.find(f => f.id == text);
+        let d = tenancyList?.find(f => f.id == text);
         return <span>{d?.name}</span>;
       }
     },
@@ -273,13 +274,13 @@ const Index = (props) => {
       search: false,
       render: (text, record) => {
         let statusMap = { 0: t('ui.visible.field'), 1: t('ui.hidden') };
-        return props?.userInfo?.actions?.includes('menu.modifyhidden') ? (
+        return userInfo?.actions?.includes('menu.modifyhidden') ? (
           <Switch
             checked={Boolean(text)}
             checkedChildren={t('ui.hidden')}
             unCheckedChildren={t('ui.visible.field')}
             onChange={(e) => {
-              props?.menuFunc?.modifyHidden({ id: record?.id, status: Number(e) }).then(() => {
+              dispatch(menuAction.modifyHidden({ id: record?.id, status: Number(e) })).then(() => {
                 notification.success({ message: t('ui.updated-successfully'), description: t('ui.menu-visibility-updated-successfully') });
                 actionRef.current?.reload();
               });
@@ -303,7 +304,7 @@ const Index = (props) => {
       width: 150,
       fixed: 'right',
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />
     }
   ];
 
@@ -316,7 +317,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.menuFunc?.fetchMenuList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(menuAction.fetchMenuList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -326,7 +327,7 @@ const Index = (props) => {
         toolBarRender={() => [
           <AuthControl
             key="add"
-            userInfo={props?.userInfo}
+            userInfo={userInfo}
             list={[{ name: t('common.add'), permission: 'menu.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]}
             type="button"
           />
@@ -352,20 +353,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  menuFunc: PropTypes.object,
-  permissionFunc: PropTypes.object,
-  translateFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  menu: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object)
-};
-
-export default connect(
-  state => ({ userInfo: state?.common?.data, menu: state?.menu, tenancyList: state?.common?.tenancyList }),
-  dispatch => ({
-    menuFunc: bindActionCreators(menuAction, dispatch),
-    translateFunc: bindActionCreators(translateAction, dispatch),
-    permissionFunc: bindActionCreators(permissionAction, dispatch)
-  })
-)(Index);
+export default Index;

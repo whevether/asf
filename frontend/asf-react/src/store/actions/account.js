@@ -1,13 +1,10 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/account.js';
 // 获取账户列表
 export const fetchAccountList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/account/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_ACCOUNT_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 创建账户

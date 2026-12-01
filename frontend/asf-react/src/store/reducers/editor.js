@@ -1,21 +1,19 @@
-import * as types from 'constants/types';
-let initState = {
-  list: [],
-  listTotal: 0
-};
-export default function editor(state = initState, action){
-  switch(action.type){
-    case types.GET_EDITOR_LISTTITLE:
-      if(action?.payload){
-        return {...state,list:action?.payload};
-      }
-      break;
-    case types.GET_EDITOR_LIST:
-      if(action?.payload){
-        return {...state,list:action?.payload?.data,listTotal: action?.payload?.totalCount};
-      }
-      break;
-    default:
-      return state;
-  }
-}
+import { createSlice } from '@reduxjs/toolkit';
+
+const slice = createSlice({
+  name: 'editor',
+  initialState: { list: [], listTotal: 0 },
+  reducers: {
+    setTitles(state, { payload }) {
+      if (payload) state.list = payload;
+    },
+    setList(state, { payload }) {
+      if (!payload) return;
+      state.list = payload.data;
+      state.listTotal = payload.totalCount;
+    },
+  },
+});
+
+export const { setTitles, setList } = slice.actions;
+export default slice.reducer;

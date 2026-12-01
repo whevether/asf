@@ -2,17 +2,18 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { initI18n } from 'utils/i18n';
-import PropTypes from 'prop-types';
 import * as translateAction from 'store/actions/translate';
 import * as commonAction from 'store/actions/common';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
 import { Modal, notification } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
@@ -21,7 +22,7 @@ const Index = (props) => {
 
   head(t('ui.translations.field'));
 
-  const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
+  const isSuperAdmin = userInfo?.roleName?.indexOf('superadmin') > -1 && userInfo?.tenancyId === '1';
 
   const onOpenDarw = (type) => {
     if (type === 0 || type === 1) {
@@ -31,18 +32,18 @@ const Index = (props) => {
   };
 
   const reloadTranslations = () => {
-    props.commonFunc.getTranslatetList().then(initI18n).catch(() => {});
+    dispatch(commonAction.getTranslatetList()).then(initI18n).catch(() => {});
   };
 
   const onFinish = async (data) => {
     if (drawType === 0) {
-      await props?.translateFunc?.createTranslate(data);
+      await dispatch(translateAction.createTranslate(data));
       reloadTranslations();
       notification.success({ message: t('ui.added-successfully'), description: t('ui.translation-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
-      await props?.translateFunc?.modifyTranslate(data);
+      await dispatch(translateAction.modifyTranslate(data));
       reloadTranslations();
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.translation-updated-successfully') });
       actionRef.current?.reload();
@@ -68,7 +69,7 @@ const Index = (props) => {
       fieldProps: {
         placeholder: t('ui.select-tenant'),
         allowClear: true,
-        options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+        options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
       formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
@@ -126,7 +127,7 @@ const Index = (props) => {
           okText: t('ui.confirm'),
           cancelText: t('ui.cancel'),
           onOk: () => {
-            props?.translateFunc?.deleteTranslate(data.id).then(() => {
+            dispatch(translateAction.deleteTranslate(data.id)).then(() => {
               reloadTranslations();
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.translation-deleted-successfully') });
               actionRef.current?.reload();
@@ -145,7 +146,7 @@ const Index = (props) => {
       width: 100,
       key: 'tenancyId',
       search: false,
-      render: (_, r) => props?.tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
+      render: (_, r) => tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
     },
     { title: t('ui.language-code'), dataIndex: 'countryCode', key: 'countryCode', width: 100, search: false },
     {
@@ -165,7 +166,7 @@ const Index = (props) => {
       fixed: 'right',
       width: 120,
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={record} type="menu" />,
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={record} type="menu" />,
     },
   ];
 
@@ -176,7 +177,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.translateFunc?.fetchTranslateList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(translateAction.fetchTranslateList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -184,7 +185,7 @@ const Index = (props) => {
         pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
-          <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'translate.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
+          <AuthControl key="add" userInfo={userInfo} list={[{ name: t('common.add'), permission: 'translate.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
         ]}
       />
       <DrawerForm
@@ -207,22 +208,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  translateFunc: PropTypes.object,
-  commonFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  translate: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object),
-};
-
-export default connect(
-  (state) => ({
-    userInfo: state?.common?.data,
-    translate: state?.translate,
-    tenancyList: state?.common?.tenancyList,
-  }),
-  (dispatch) => ({
-    translateFunc: bindActionCreators(translateAction, dispatch),
-    commonFunc: bindActionCreators(commonAction, dispatch),
-  })
-)(Index);
+export default Index;

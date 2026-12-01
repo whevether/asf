@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { removeCookie } from 'utils/storage';
 import { notification } from 'antd';
-import * as types from 'constants/types';
+import { setUserData, setLoading } from 'store/reducers/common.js';
 import { aesEncrypt, aesDecrypt, isAesEnabled } from 'utils/aes';
 import i18n from 'utils/i18n';
 
@@ -49,10 +49,7 @@ export const request = (store) => {
     config.headers['Accept-Language'] = ({ cn: 'zh-CN', en: 'en-US' })[language] || language;
     pendingCount += 1;
     if (pendingCount === 1) {
-      store.dispatch({
-        type: types.LOAD,
-        payload: true
-      });
+      store.dispatch(setLoading(true));
     }
 
     // 统一 AES 加密请求：data / params（与后端 ECB + PKCS7 约定一致）
@@ -76,10 +73,7 @@ export const request = (store) => {
   }, (error) => {
     pendingCount = Math.max(0, pendingCount - 1);
     if (pendingCount === 0) {
-      store.dispatch({
-        type: types.LOAD,
-        payload: false
-      });
+      store.dispatch(setLoading(false));
     }
     return Promise.reject(error);
   });
@@ -97,7 +91,7 @@ export const request = (store) => {
     const clearLoad = () => {
       pendingCount = Math.max(0, pendingCount - 1);
       if (pendingCount === 0) {
-        store.dispatch({ type: types.LOAD, payload: false });
+        store.dispatch(setLoading(false));
       }
     };
 
@@ -134,10 +128,7 @@ export const request = (store) => {
       });
       removeCookie(['token', 'refreshToken']);
       setToken('');
-      store.dispatch({
-        type: types.FETCH_USER_DATA,
-        payload: null
-      });
+      store.dispatch(setUserData(null));
       navigateToLogin();
     }
     if ([400].indexOf(response?.status) > -1) {
@@ -162,7 +153,7 @@ export const request = (store) => {
     }
     pendingCount = Math.max(0, pendingCount - 1);
     if (pendingCount === 0) {
-      store.dispatch({ type: types.LOAD, payload: false });
+      store.dispatch(setLoading(false));
     }
     return Promise.reject(err);
   });

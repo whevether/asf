@@ -1,21 +1,21 @@
 import { ProDescriptions } from '@ant-design/pro-components';
 import { useTranslation } from 'react-i18next';
 import React, { Fragment, useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import * as roleAction from 'store/actions/role';
-import { connect } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { timeToDate } from 'utils/storage';
-import { bindActionCreators } from 'redux';
 import { useSearchParams } from 'react-router';
 import { head } from 'utils/head';
 import { Tag } from 'antd';
 import { ProTableCompat } from 'components/index';
-const Details = (props)=>{
+const Details = () => {
+  const dispatch = useDispatch();
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   let [searchParams] = useSearchParams();
   const [details, setDetails] = useState(null);
   useEffect(()=>{
-    props?.roleFunc?.detailsRole({id: searchParams.get('id')})
+    dispatch(roleAction.detailsRole({id: searchParams.get('id')}))
       .then(res=>{
         setDetails(res);
       });
@@ -37,7 +37,7 @@ const Details = (props)=>{
     width: 100,
     key: 'tenancyId',
     render: (text)=>{
-      let data = props?.tenancyList.find(f=>f.id == text);
+      let data = tenancyList?.find(f=>f.id == text);
       return <span>{data?.name}</span>;
     }
   }, {
@@ -73,7 +73,7 @@ const Details = (props)=>{
     width: 100,
     key: 'tenancyId',
     render: (text)=>{
-      let data = props?.tenancyList.find(f=>f.id == text);
+      let data = tenancyList?.find(f=>f.id == text);
       return <span>{data?.name}</span>;
     }
   },{
@@ -161,7 +161,7 @@ const Details = (props)=>{
             columns={[
               { title: t('ui.role-name'), render: () => (details?.name) },
               { title: t('ui.enabled.field'), render: () => (details?.enable === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
-              { title: t('ui.tenant'), render: () => (props?.tenancyList.find(f=>f.id === details?.tenancyId)?.name) },
+              { title: t('ui.tenant'), render: () => (tenancyList?.find(f=>f.id === details?.tenancyId)?.name) },
               { title: t('ui.role-description'), render: () => (details?.description) },
             ]}
           />
@@ -176,18 +176,5 @@ const Details = (props)=>{
     </div>
   );
 };
-Details.propTypes = {
-  roleFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  role: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object)
-};
-export default connect(state => ({
-  userInfo: state?.common?.data,
-  role: state?.role,
-  tenancyList: state?.common?.tenancyList
-}), dispatch => {
-  return {
-    roleFunc: bindActionCreators(roleAction, dispatch)
-  };
-})(Details);
+
+export default Details;

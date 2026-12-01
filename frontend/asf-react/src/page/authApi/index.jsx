@@ -2,18 +2,19 @@ import { useTranslation } from 'react-i18next';
 import React, { Fragment, useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as apiAuthAction from 'store/actions/authApi';
 import * as permissionAction from 'store/actions/permission';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Switch, notification, Modal, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
 import { AuthControl } from 'components/index';
 import { findParentIds } from 'utils/help';
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
@@ -23,7 +24,7 @@ const Index = (props) => {
 
   head(t('ui.apis'));
 
-  const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
+  const isSuperAdmin = userInfo?.roleName?.indexOf('superadmin') > -1 && userInfo?.tenancyId === '1';
   const yesNoOptions = [{ label: t('ui.no'), value: 0 }, { label: t('ui.yes'), value: 1 }];
   const httpMethodOptions = [
     { label: 'get', value: 'get' },
@@ -34,7 +35,7 @@ const Index = (props) => {
 
   const onOpenDarw = (type, data) => {
     if (type === 0 || type === 1) {
-      props?.permissionFunc?.fetchPermissionList({ pageSize: 9999 })
+      dispatch(permissionAction.fetchPermissionList({ pageSize: 9999 }))
         .then(res => {
           setDrawType(type);
           const permList = Array.isArray(res) ? res : (res?.data || []);
@@ -68,14 +69,14 @@ const Index = (props) => {
     if (drawType === 0) {
       data.permissionId = data?.permissionId?.slice(-1)[0];
       data.httpMethods = data?.httpMethods?.join(',');
-      await props?.apiAuthFunc?.createApi(data);
+      await dispatch(apiAuthAction.createApi(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.api-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.permissionId = data?.permissionId?.[data?.permissionId?.length - 1];
       data.httpMethods = data?.httpMethods?.join(',');
       data.id = initFromValue.id;
-      await props?.apiAuthFunc?.modifyApi(data);
+      await dispatch(apiAuthAction.modifyApi(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.api-updated-successfully') });
       actionRef.current?.reload();
     }
@@ -89,7 +90,7 @@ const Index = (props) => {
       fieldProps: {
         placeholder: t('ui.select-tenant'),
         allowClear: true,
-        options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+        options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
       formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
@@ -217,7 +218,7 @@ const Index = (props) => {
         okText: t('ui.confirm'),
         cancelText: t('ui.cancel'),
         onOk: () => {
-          props?.apiAuthFunc?.deleteApi(data?.id)
+          dispatch(apiAuthAction.deleteApi(data?.id))
             .then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.api-deleted-successfully') });
               actionRef.current?.reload();
@@ -236,7 +237,7 @@ const Index = (props) => {
       key: 'tenancyId',
       search: false,
       render: (text) => {
-        let d = props?.tenancyList?.find(f => f.id == text);
+        let d = tenancyList?.find(f => f.id == text);
         return <span>{d?.name}</span>;
       }
     },
@@ -251,13 +252,13 @@ const Index = (props) => {
       valueEnum: { 0: { text: t('ui.disabled') }, 1: { text: t('ui.enabled') } },
       render: (text, record) => {
         const mapStatus = { 0: t('ui.disabled'), 1: t('ui.enabled') };
-        return props?.userInfo?.actions?.includes('api.modifystatus') ? (
+        return userInfo?.actions?.includes('api.modifystatus') ? (
           <Switch
             checked={Boolean(text)}
             checkedChildren={t('ui.enabled')}
             unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
-              props?.apiAuthFunc?.modifyStatus({ id: record?.id, status: Number(e) }).then(() => {
+              dispatch(apiAuthAction.modifyStatus({ id: record?.id, status: Number(e) })).then(() => {
                 notification.success({ message: t('ui.updated-successfully'), description: t('ui.api-status-updated-successfully') });
                 actionRef.current?.reload();
               });
@@ -308,7 +309,7 @@ const Index = (props) => {
       width: 150,
       fixed: 'right',
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={{ ...record, key: record.id }} type="menu" />
     }
   ];
 
@@ -321,7 +322,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.apiAuthFunc?.fetchApiList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(apiAuthAction.fetchApiList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -331,7 +332,7 @@ const Index = (props) => {
         toolBarRender={() => [
           <AuthControl
             key="add"
-            userInfo={props?.userInfo}
+            userInfo={userInfo}
             list={[{ name: t('common.add'), permission: 'api.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]}
             type="button"
           />
@@ -357,18 +358,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  apiAuthFunc: PropTypes.object,
-  permissionFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  authApi: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object)
-};
-
-export default connect(
-  state => ({ userInfo: state?.common?.data, authApi: state?.authApi, tenancyList: state?.common?.tenancyList }),
-  dispatch => ({
-    apiAuthFunc: bindActionCreators(apiAuthAction, dispatch),
-    permissionFunc: bindActionCreators(permissionAction, dispatch)
-  })
-)(Index);
+export default Index;

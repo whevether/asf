@@ -2,18 +2,19 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
-import PropTypes from 'prop-types';
 import * as departmentAction from 'store/actions/department';
 import * as commonAction from 'store/actions/common';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
 import { Switch, notification, Modal } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 import { useNavigate } from 'react-router';
 
-const Index = (props) => {
+const Index = () => {
+  const dispatch = useDispatch();
+  const userInfo = useSelector((state) => state?.common?.data);
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   const actionRef = useRef();
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ const Index = (props) => {
 
   head(t('ui.departments'));
 
-  const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
+  const isSuperAdmin = userInfo?.roleName?.indexOf('superadmin') > -1 && userInfo?.tenancyId === '1';
 
   const withTopDepartment = (list) => {
     const deps = [...(list || [])];
@@ -35,21 +36,21 @@ const Index = (props) => {
 
   const onOpenDarw = (type) => {
     if (type === 0) {
-      props?.commonFunc?.getDepartmentList().then((res) => {
+      dispatch(commonAction.getDepartmentList()).then((res) => {
         setDrawType(0);
         setDepartmentTree(withTopDepartment(res));
         setRoleOptions([]);
         setShowDarw(true);
       });
     } else if (type === 1) {
-      Promise.all([props?.commonFunc?.getRoleList(), props?.commonFunc?.getDepartmentList()]).then(([roles, deps]) => {
+      Promise.all([dispatch(commonAction.getRoleList()), dispatch(commonAction.getDepartmentList())]).then(([roles, deps]) => {
         setDrawType(1);
         setDepartmentTree(withTopDepartment(deps));
         setRoleOptions((roles ?? []).map((item) => ({ label: item.name, value: item.id })));
         setShowDarw(true);
       });
     } else if (type === 2) {
-      props?.commonFunc?.getRoleList().then((res) => {
+      dispatch(commonAction.getRoleList()).then((res) => {
         setDrawType(2);
         setRoleOptions((res ?? []).map((item) => ({ label: item.name, value: item.id })));
         setShowDarw(true);
@@ -59,17 +60,17 @@ const Index = (props) => {
 
   const onFinish = async (data) => {
     if (drawType === 0) {
-      await props?.departmentFunc?.createDepartment(data);
+      await dispatch(departmentAction.createDepartment(data));
       notification.success({ message: t('ui.added-successfully'), description: t('ui.department-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
-      await props?.departmentFunc?.modifyDepartment(data);
+      await dispatch(departmentAction.modifyDepartment(data));
       notification.success({ message: t('ui.updated-successfully'), description: t('ui.department-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 2) {
       data.id = initFromValue.id;
-      await props?.departmentFunc?.assignRole(data);
+      await dispatch(departmentAction.assignRole(data));
       notification.success({ message: t('ui.assigned-successfully'), description: t('ui.department-roles-assigned-successfully') });
       actionRef.current?.reload();
     }
@@ -82,7 +83,7 @@ const Index = (props) => {
     fieldProps: {
       placeholder: t('ui.select-tenant'),
       allowClear: true,
-      options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
+      options: (tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
     },
     formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
   };
@@ -144,7 +145,7 @@ const Index = (props) => {
       permission: 'department.modify',
       isAction: true,
       click: (data) => {
-        props?.departmentFunc?.detailsDepartment({ id: data?.id }).then((res) => {
+        dispatch(departmentAction.detailsDepartment({ id: data?.id })).then((res) => {
           setInitFromValue({
             id: res?.id,
             tenancyId: res?.tenancyId,
@@ -167,7 +168,7 @@ const Index = (props) => {
       name: t('ui.assign-department-roles'),
       permission: 'department.assign',
       click: (data) => {
-        props?.departmentFunc?.detailsDepartment({ id: data?.id }).then((res) => {
+        dispatch(departmentAction.detailsDepartment({ id: data?.id })).then((res) => {
           setInitFromValue({ id: res?.id, ids: res?.roles?.map((m) => m.id) });
           onOpenDarw(2);
         });
@@ -184,7 +185,7 @@ const Index = (props) => {
           okText: t('ui.confirm'),
           cancelText: t('ui.cancel'),
           onOk: () => {
-            props?.departmentFunc?.deleteDepartment(data?.id).then(() => {
+            dispatch(departmentAction.deleteDepartment(data?.id)).then(() => {
               notification.success({ message: t('ui.deleted-successfully'), description: t('ui.department-deleted-successfully') });
               actionRef.current?.reload();
             });
@@ -203,7 +204,7 @@ const Index = (props) => {
       width: 100,
       key: 'tenancyId',
       search: false,
-      render: (_, r) => props?.tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
+      render: (_, r) => tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
     },
     {
       title: t('ui.department-status'),
@@ -213,13 +214,13 @@ const Index = (props) => {
       search: false,
       render: (_, record) => {
         const mapStatus = { 0: t('ui.disabled'), 1: t('ui.enabled') };
-        return props?.userInfo?.actions?.includes('department.modifystatus') ? (
+        return userInfo?.actions?.includes('department.modifystatus') ? (
           <Switch
             checked={Boolean(record.enable)}
             checkedChildren={t('ui.enabled')}
             unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
-              props?.departmentFunc?.modifyStatus({ id: record?.id, status: Number(e) }).then(() => {
+              dispatch(departmentAction.modifyStatus({ id: record?.id, status: Number(e) })).then(() => {
                 notification.success({ message: t('ui.updated-successfully'), description: t('ui.department-status-updated-successfully') });
                 actionRef.current?.reload();
               });
@@ -244,7 +245,7 @@ const Index = (props) => {
       width: 180,
       fixed: 'right',
       search: false,
-      render: (_, record) => <AuthControl userInfo={props?.userInfo} list={list} record={record} type="menu" />,
+      render: (_, record) => <AuthControl userInfo={userInfo} list={list} record={record} type="menu" />,
     },
   ];
 
@@ -257,7 +258,7 @@ const Index = (props) => {
         rowKey="id"
         request={async (params) => {
           const { current, pageSize, ...rest } = params || {};
-          const res = await props?.departmentFunc?.fetchDepartmentList({ pageNo: current, pageSize, ...rest });
+          const res = await dispatch(departmentAction.fetchDepartmentList({ pageNo: current, pageSize, ...rest }));
           return { data: res?.data ?? [], total: res?.totalCount ?? 0, success: true };
         }}
         columns={columns}
@@ -265,7 +266,7 @@ const Index = (props) => {
         pagination={{ pageSize: 200, pageSizeOptions: ['200', '500', '1000'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
-          <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'department.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
+          <AuthControl key="add" userInfo={userInfo} list={[{ name: t('common.add'), permission: 'department.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
         ]}
       />
       <DrawerForm
@@ -288,18 +289,4 @@ const Index = (props) => {
   );
 };
 
-Index.propTypes = {
-  departmentFunc: PropTypes.object,
-  commonFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  department: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object),
-};
-
-export default connect(
-  (state) => ({ userInfo: state?.common?.data, department: state?.department, tenancyList: state?.common?.tenancyList }),
-  (dispatch) => ({
-    departmentFunc: bindActionCreators(departmentAction, dispatch),
-    commonFunc: bindActionCreators(commonAction, dispatch),
-  })
-)(Index);
+export default Index;

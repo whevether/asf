@@ -1,13 +1,10 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/permission.js';
 // 获取权限列表
 export const fetchPermissionList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/permission/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_PEERMISSION_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 创建权限

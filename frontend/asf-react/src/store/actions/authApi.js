@@ -1,12 +1,9 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/authApi.js';
 export const fetchApiList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/api/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_API_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 添加api

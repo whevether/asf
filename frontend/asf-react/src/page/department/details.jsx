@@ -1,21 +1,21 @@
 import { ProDescriptions } from '@ant-design/pro-components';
 import { useTranslation } from 'react-i18next';
 import React, { Fragment, useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import * as departmentAction from 'store/actions/department';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { timeToDate } from 'utils/storage';
 import { head } from 'utils/head';
 import { useSearchParams } from 'react-router';
 import { Tag } from 'antd';
 import { ProTableCompat } from 'components/index';
-const Details = (props)=>{
+const Details = () => {
+  const dispatch = useDispatch();
+  const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
   let [searchParams] = useSearchParams();
   const [details, setDetails] = useState(null);
   useEffect(()=>{
-    props?.departmentFunc?.detailsDepartment({id: searchParams.get('id')})
+    dispatch(departmentAction.detailsDepartment({id: searchParams.get('id')}))
       .then(res=>{
         setDetails(res);
       });
@@ -150,7 +150,7 @@ const Details = (props)=>{
             columns={[
               { title: t('ui.department-name'), render: () => (details?.name) },
               { title: t('ui.enabled.field'), render: () => (details?.enable === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
-              { title: t('ui.tenant'), render: () => (props?.tenancyList.find(f=>f.id === details?.tenancyId)?.name) },
+              { title: t('ui.tenant'), render: () => (tenancyList?.find(f=>f.id === details?.tenancyId)?.name) },
               { title: t('ui.sort-order'), render: () => (details?.sort) },
             ]}
           />
@@ -165,18 +165,5 @@ const Details = (props)=>{
     </div>
   );
 };
-Details.propTypes = {
-  departmentFunc: PropTypes.object,
-  userInfo: PropTypes.object,
-  department: PropTypes.object,
-  tenancyList: PropTypes.arrayOf(Object)
-};
-export default connect(state => ({
-  userInfo: state?.common?.data,
-  authApi: state?.authApi,
-  tenancyList: state?.common?.tenancyList
-}), dispatch => {
-  return {
-    departmentFunc: bindActionCreators(departmentAction, dispatch)
-  };
-})(Details);
+
+export default Details;

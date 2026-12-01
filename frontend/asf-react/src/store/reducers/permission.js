@@ -1,16 +1,6 @@
-import * as types from 'constants/types';
-let initState = {
-  list: [],
-  listTotal: 0
-};
-export default function permission(state = initState,action){
-  switch(action.type){
-    case types.GET_PEERMISSION_LIST:
-      if(action.payload){
-        return {...state,list:action?.payload?.data,listTotal: action.payload.totalCount};
-      }
-      break;
-    default:
-      return state;
-  }
-}
+import createListSlice from './createListSlice.js';
+
+const slice = createListSlice('permission');
+
+export const { setList } = slice.actions;
+export default slice.reducer;

@@ -1,12 +1,9 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/translate.js';
 export const fetchTranslateList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/translate/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_TRANSLATE_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 添加多语言

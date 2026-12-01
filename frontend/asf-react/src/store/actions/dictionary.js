@@ -1,12 +1,9 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/dictionary.js';
 export const fetchDictionaryList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/dictionary/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_DICTIONARY_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 添加岗位

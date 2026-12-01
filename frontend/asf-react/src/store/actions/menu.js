@@ -1,12 +1,9 @@
-import * as types from 'constants/types';
+import { setList } from '../reducers/menu.js';
 export const fetchMenuList = (params) => async (dispatch,getState,api)=> {
   const res = await api.get('/asf/menu/getlist',{
     params: params
   });
-  dispatch({
-    type: types.GET_MENU_LIST,
-    payload: res
-  });
+  dispatch(setList(res));
   return res;
 };
 // 修改是否显示菜单
