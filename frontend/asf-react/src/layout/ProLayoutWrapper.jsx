@@ -25,8 +25,7 @@ function grantedPermission(menu, pathname) {
   return menu.some((item) => {
     const path = item?.menuUrl || item?.code;
     if (pathname === path || (path && pathname.startsWith(path + '/'))) return true;
-    if (Array.isArray(item?.children)?.length) return grantedPermission(item.children, pathname);
-    return false;
+    return Array.isArray(item?.children) && grantedPermission(item.children, pathname);
   });
 }
 
@@ -89,7 +88,7 @@ function ProLayoutWrapper(props) {
     return <LoadingOverlay />;
   }
 
-  const pathname = location.pathname + (location.search || '');
+  const pathname = location.pathname.replace(/\/+$/, '') || '/';
   if (!grantedPermission(permissionMenu, pathname)) {
     return <Navigate to="/403" replace />;
   }

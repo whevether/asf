@@ -16,7 +16,11 @@ public class AccountMapper : Profile
     public AccountMapper()
   {
     // 账户权限菜单等响应
-    CreateMap<Account, AccountInfoResponseDto>();
+    CreateMap<Account, AccountInfoResponseDto>()
+      .ForMember(dto => dto.Department, o => o.Ignore())
+      .ForMember(dto => dto.Tenancys, o => o.Ignore())
+      .ForMember(dto => dto.Posts, o => o.Ignore())
+      .ForMember(dto => dto.Roles, o => o.Ignore());
     //创建账户
     CreateMap<AccountCreateRequestDto, Account>()
       .ForMember(f => f.TelPhone, s => s.MapFrom(o => new PhoneNumber(o.TelPhone, o.Area)));

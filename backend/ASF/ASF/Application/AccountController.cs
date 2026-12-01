@@ -50,8 +50,9 @@ public class AccountController : ControllerBase
   ///   获取账户登录信息
   /// </summary>
   /// <returns></returns>
+  /// <param name="includeProfile">是否一并返回本人的详细资料。</param>
   [HttpGet]
-  public async Task<Result<AccountInfoResponseDto>> AccountInfo()
+  public async Task<Result<AccountInfoResponseDto>> AccountInfo([FromQuery] bool includeProfile = false)
   {
     var uid = HttpContext.User.UserId();
     long? tenancyId = HttpContext.User.IsSuperRole() ? null : Convert.ToInt64(HttpContext.User.TenancyId());
@@ -95,6 +96,18 @@ public class AccountController : ControllerBase
     foreach (var item in permissionList.Data)
       accountInfo.Actions.AddRange(item.Apis.Select(a =>
         new Regex("/").Replace(a.Path.ToLower(), "", 1).Replace("api/asf/", "").Replace("/", ".")));
+
+    if (includeProfile)
+    {
+      var profile = await _accountService.GetDetails(uid, tenancyId);
+      if (!profile.Success)
+        return Result<AccountInfoResponseDto>.ReFailure(profile.Message, profile.Status);
+
+      accountInfo.Department = _mapper.Map<AccountDepartmentResponseDto>(profile.Data.Department);
+      accountInfo.Tenancys = _mapper.Map<AccountTenancyResponseDto>(profile.Data.Tenancys);
+      accountInfo.Posts = _mapper.Map<List<AccountPostResponseDto>>(profile.Data.Post);
+      accountInfo.Roles = MapAccountRoles(profile.Data);
+    }
 
     accountInfo.BreadcrumbItems = breadcrumbItems;
     accountInfo.RoleName = string.Join(",", role);
@@ -145,18 +158,17 @@ public class AccountController : ControllerBase
     var result = await _accountService.GetDetails(request.Id, tenancyId);
     if (!result.Success)
       return Result<AccountResponseDto>.ReFailure(result.Message, result.Status);
-    var roles = new List<AccountRoleResponseDto>();
-    if (result.Data.Department.Role != null && result.Data.Department.Role.Count > 0)
-      foreach (var value in result.Data.Department.Role.ToList())
-        roles.Add(_mapper.Map<AccountRoleDetailResponseDto>(value));
-
-    if (result.Data.Role != null && result.Data.Role.Count > 0)
-      foreach (var value in result.Data.Role.ToList())
-        roles.Add(_mapper.Map<AccountRoleDetailResponseDto>(value));
-
     var data = _mapper.Map<AccountResponseDto>(result.Data);
-    data.Roles = roles;
+    data.Roles = MapAccountRoles(result.Data);
     return Result<AccountResponseDto>.ReSuccess(data);
+  }
+
+  private List<AccountRoleResponseDto> MapAccountRoles(Account account)
+  {
+    var departmentRoles = account.Department?.Role ?? Enumerable.Empty<Role>();
+    return departmentRoles.Concat(account.Role)
+      .Select(role => (AccountRoleResponseDto)_mapper.Map<AccountRoleDetailResponseDto>(role))
+      .ToList();
   }
 
   /// <summary>

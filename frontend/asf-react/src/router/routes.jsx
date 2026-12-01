@@ -26,7 +26,6 @@ const PostPage = lazy(() => import(/* webpackPrefetch: true */ '../page/post/ind
 const TranslatePage = lazy(() => import(/* webpackPrefetch: true */ '../page/translate/index'));
 const DictionaryPage = lazy(() => import(/* webpackPrefetch: true */ '../page/dictionary/index'));
 const CountryPage = lazy(() => import(/* webpackPrefetch: true */ '../page/country/index'));
-const UserCenter = lazy(() => import(/* webpackPrefetch: true */ '../page/account/details'));
 const routeConfig = [{
   path: "/",
   element: (
@@ -89,7 +88,7 @@ const routeConfig = [{
       element: <CountryPage />
     }, {
       path: 'user/center',
-      element: <UserCenter />
+      element: <AccountDetailsPage ownAccount />
     }]
   }, {
     path: '/login',

@@ -17,19 +17,26 @@ const Details = (props) => {
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  let [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const accountId = props.ownAccount ? null : searchParams.get('id');
 
-  const onGetAaccountDetails = () => {
+  const loadDetails = async () => {
     setLoading(true);
-    props?.accountFunc.getAccountDetails({ id: searchParams.get('id') })
-      .then(res => {
-        setDetails(res);
-        setLoading(false);
-      });
+    try {
+      const result = props.ownAccount
+        ? await props.accountFunc.getAccountProfile()
+        : await props.accountFunc.getAccountDetails({ id: accountId });
+      setDetails(result);
+    } catch {
+      // 请求拦截器会提示错误。
+    } finally {
+      setLoading(false);
+    }
   };
   useEffect(() => {
-    onGetAaccountDetails();
-  }, []);
+    setDetails(null);
+    loadDetails();
+  }, [accountId, props.ownAccount]);
   const mapSex = {
     0: t('ui.unknown'),
     1: t('ui.male'),
@@ -50,7 +57,7 @@ const Details = (props) => {
     width: 150,
     key: 'tenancyId',
     render: (text) => {
-      let data = props?.tenancyList.find(f => f.id == text);
+      let data = props.tenancyList?.find(f => f.id == text);
       return <span>{data?.name}</span>;
     }
   }, {
@@ -95,7 +102,7 @@ const Details = (props) => {
     width: 150,
     key: 'tenancyId',
     render: (text) => {
-      let data = props?.tenancyList.find(f => f.id == text);
+      let data = props.tenancyList?.find(f => f.id == text);
       return <span>{data?.name}</span>;
     }
   }, {
@@ -127,13 +134,13 @@ const Details = (props) => {
   }];
   return (
     <div className="account-details">
-      {head(t('ui.account-details'))}
+      {head(t(props.ownAccount ? 'common.user.center' : 'ui.account-details'))}
       <Row gutter={24}>
         <Col lg={8} md={24} sm={24}>
           <ProCard variant="borderless" style={{ marginBottom: 24 }} loading={loading}>
             <Fragment>
               <div className="avatarHolder">
-                <Avatar alt="" src={decodeURIComponent(details?.avatar)} className="avatar" onClick={() => setShowModal(true)} style={{cursor: 'pointer'}}/>
+                <Avatar alt="" src={details?.avatar ? decodeURIComponent(details.avatar) : undefined} className="avatar" onClick={() => setShowModal(true)} style={{cursor: 'pointer'}}/>
                 <div className="name m-10">{t('ui.name.label')} <Tag color="#108ee9">{details?.name}</Tag></div>
                 <div className="m-10">{t('ui.username.label')} <Tag color="#108ee9">{details?.username}</Tag></div>
                 <div className="m-10">{t('ui.user-id.label')} <Tag color="#108ee9">{details?.id}</Tag></div>
@@ -221,7 +228,7 @@ const Details = (props) => {
               }
               props?.accountFunc.modifyAccountAvatar({ id: details?.id, avatar: res[0]?.url })
                 .then(() => {
-                  onGetAaccountDetails();
+                  loadDetails();
                   setShowModal(false);
                 });
             });
@@ -243,6 +250,7 @@ const Details = (props) => {
 };
 
 Details.propTypes = {
+  ownAccount: PropTypes.bool,
   accountFunc: PropTypes.object,
   commonFunc: PropTypes.object,
   account: PropTypes.object,

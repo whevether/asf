@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace ASF.Application.DTO;
@@ -56,6 +57,27 @@ public class AccountInfoResponseDto
 	///   账户状态
 	/// </summary>
 	public uint? Status { get; set; }
+
+  /// <summary>最近登录地址。</summary>
+  public string LoginIp { get; set; }
+
+  /// <summary>最近登录时间。</summary>
+  public DateTime? LoginTime { get; set; }
+
+  /// <summary>最近登录地点。</summary>
+  public string LoginLocation { get; set; }
+
+  /// <summary>账户所属部门。</summary>
+  public AccountDepartmentResponseDto Department { get; set; }
+
+  /// <summary>账户所属租户。</summary>
+  public AccountTenancyResponseDto Tenancys { get; set; }
+
+  /// <summary>账户岗位。</summary>
+  public List<AccountPostResponseDto> Posts { get; set; }
+
+  /// <summary>账户角色。</summary>
+  public List<AccountRoleResponseDto> Roles { get; set; }
 
 	/// <summary>
 	///   账户角色名

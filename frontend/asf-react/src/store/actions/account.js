@@ -25,6 +25,11 @@ export const modifyAccountUsername = (params) => async (_dispatch, _getState, ap
   const res = await api.put('/asf/account/modifyusername', params);
   return res?.data;
 };
+// 获取当前登录账户资料
+export const getAccountProfile = () => async (_dispatch, _getState, api) => {
+  const res = await api.get('/asf/account/accountinfo', { params: { includeProfile: true } });
+  return res?.data;
+};
 // 获取账户详情
 export const getAccountDetails = (params)=>async(dispatch,getState,api) => {
   const res = await api.get('/asf/account/details',{

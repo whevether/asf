@@ -59,6 +59,7 @@ export function useMultiTab(menuDataFlat, t) {
       const exact = menuDataFlat.find((item) => item.path === routePath);
       if (exact) return exact.name;
       if (routePath === '/') return t('common.home');
+      if (routePath === '/user/center') return t('common.user.center');
       const parent = menuDataFlat
         .filter((item) => routePath.startsWith(item.path + '/'))
         .sort((a, b) => b.path.length - a.path.length)[0];

@@ -65,7 +65,7 @@ export default function RightContent({ userinfo }) {
       key: 'center',
       icon: <UserOutlined />,
       label: (
-        <span onClick={() => handleGoNav(`/user/center?id=${userinfo?.id}`)}>
+        <span onClick={() => handleGoNav('/user/center')}>
           {t('common.user.center')}
         </span>
       ),
