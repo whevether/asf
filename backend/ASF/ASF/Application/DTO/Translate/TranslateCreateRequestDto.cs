@@ -26,6 +26,7 @@ public class TranslateCreateRequestDto
 	///   国家语言code 利用国家code 分组 例如zh en 等等
 	/// </summary>
 	[Required(ErrorMessageResourceName = "Val_CountryCodeRequired", ErrorMessageResourceType = typeof(SharedResource))]
+  [RegularExpression("CN|EN", ErrorMessageResourceName = "Val_InvalidValue", ErrorMessageResourceType = typeof(SharedResource))]
   public string CountryCode { get; set; }
 
 	/// <summary>

@@ -21,8 +21,8 @@ public sealed class TranslationCatalogDtoMapper : AutoMapper.Profile
     {
       var catalog = destination ?? new TranslationCatalogResponseDto();
       catalog.Clear();
-      foreach (var language in source.Entries.GroupBy(item => item.CountryCode))
-        catalog.Add(LanguageCode(language.Key), context.Mapper.Map<TranslationLanguageResponseDto>(
+      foreach (var language in source.Entries.GroupBy(item => LanguageCode(item.CountryCode)).Where(group => group.Key != null))
+        catalog.Add(language.Key, context.Mapper.Map<TranslationLanguageResponseDto>(
           new LanguageSource(language.ToList(), !source.IsAdmin && source.IsList)));
       return catalog;
     });
@@ -35,13 +35,7 @@ public sealed class TranslationCatalogDtoMapper : AutoMapper.Profile
   private static string LanguageCode(string countryCode) => countryCode?.ToUpperInvariant() switch
   {
     "CN" => "cn",
-    "ID" => "idn",
-    "MY" => "mys",
-    "VN" => "vn",
-    "TH" => "tb",
-    "IN" => "ind",
-    "PH" => "phl",
     "EN" => "en",
-    _ => countryCode?.ToLowerInvariant() ?? "cn"
+    _ => null
   };
 }

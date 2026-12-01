@@ -6,3 +6,5 @@ asf 多租户rbac 权限管理系统后端
 ## PostgreSQL 数据库升级
 
 已有 ASF 数据库在部署新版后端前执行 `ASF.Web/Sql/20261201_align_shared_schema.sql`。执行前将会话的 `TimeZone` 设置为旧数据写入时使用的时区。脚本会在一个事务中转换时间列、修正应用设置列名并扩展文本长度，已有国家币种和汇率数据会保留。全新数据库使用更新后的 `ASF.Web/db.sql` 初始化。
+
+从历史 `db.sql` 初始化后，执行 `ASF.Web/Sql/20261201_trim_legacy_catalog.sql`，清理未接入模块的配置并将保留的旧英文翻译迁移到 `EN`。

@@ -53,13 +53,7 @@ public class ASFBuilder
         var supportedCultures = new List<CultureInfo>
         {
           new("en-US"),
-          new("zh-HK"),
-          new("zh-CN"),
-          new("vi-VN"),
-          new("th-TH"),
-          new("id-ID"),
-          new("hi-IN"),
-          new("ms-MY")
+          new("zh-CN")
         };
 
         options.DefaultRequestCulture = new RequestCulture("zh-CN", "zh-CN");

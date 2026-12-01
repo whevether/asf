@@ -80,53 +80,6 @@ public sealed class LocalizedResponseFilter : IAsyncResultFilter
 
   private static string[] LanguagePreferences(CultureInfo culture)
   {
-    var aliases = culture.Name switch
-    {
-      "zh-HK" => new[]
-      {
-        "HK",
-        "zh-Hant",
-        "zh-TW"
-      },
-      "zh-CN" => new[]
-      {
-        "CN",
-        "cn"
-      },
-      "en-US" => new[]
-      {
-        "EN",
-        "US"
-      },
-      "vi-VN" => new[]
-      {
-        "VN",
-        "vn"
-      },
-      "id-ID" => new[]
-      {
-        "ID",
-        "idn"
-      },
-      "th-TH" => new[]
-      {
-        "TH",
-        "tb"
-      },
-      "hi-IN" => new[]
-      {
-        "IN",
-        "ind"
-      },
-      "ms-MY" => new[]
-      {
-        "MY",
-        "mys"
-      },
-      _ => Array.Empty<string>()};
-    return new[]
-    {
-      culture.Name
-    }.Concat(aliases).Concat(new[] { culture.TwoLetterISOLanguageName }).ToArray();
+    return culture.Name == "en-US" ? new[] { "EN" } : new[] { "CN" };
   }
 }
