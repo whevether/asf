@@ -788,8 +788,12 @@ public class RepositoryContext : DbContext
 
       e.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
 
-      //名称索引
-      e.HasIndex(x => x.Value).IsUnique();
+      e.HasIndex(x => new { x.CountryCode, x.Key }, "ux_translate_admin_catalog")
+        .HasDatabaseName("ux_translate_admin_catalog").IsUnique().HasFilter("\"is_admin\" = 1");
+      e.HasIndex(x => new { x.CountryCode, x.Key }, "ux_translate_global_catalog")
+        .HasDatabaseName("ux_translate_global_catalog").IsUnique().HasFilter("\"is_admin\" <> 1 AND \"tenancy_id\" IS NULL");
+      e.HasIndex(x => new { x.TenancyId, x.CountryCode, x.Key }, "ux_translate_tenant_catalog")
+        .HasDatabaseName("ux_translate_tenant_catalog").IsUnique().HasFilter("\"is_admin\" <> 1 AND \"tenancy_id\" IS NOT NULL");
 
       e.Property(x => x.TenancyId).HasColumnName("tenancy_id").HasComment("租户id");
       e.Property(x => x.Name)

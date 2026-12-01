@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Spin } from 'antd';
@@ -14,10 +15,12 @@ const overlayStyle = {
   pointerEvents: 'auto',
 };
 
-export default function LoadingOverlay({ description = '加载中...' }) {
+export default function LoadingOverlay({ description }) {
+  const { t, i18n } = useTranslation();
+  const label = description ?? (i18n.exists('ui.loading') ? t('ui.loading') : undefined);
   return (
     <div style={overlayStyle} aria-hidden="true">
-      <Spin size="large" description={description} />
+      <Spin size="large" description={label} />
     </div>
   );
 }

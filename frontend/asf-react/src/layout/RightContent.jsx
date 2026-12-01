@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Avatar, Dropdown, message, Tooltip } from 'antd';
 import { removeCookie } from 'utils/storage';
 import { axiosInstance, setToken } from 'utils/request';
@@ -20,8 +20,8 @@ import screenfull from 'screenfull';
 import PropTypes from 'prop-types';
 
 const UI_LANGUAGES = [
-  { code: 'cn', name: '中文' },
-  { code: 'en', name: 'English' },
+  { code: 'cn', labelKey: 'ui.language.chinese' },
+  { code: 'en', labelKey: 'ui.language.english' },
 ];
 
 export default function RightContent({ userinfo }) {
@@ -30,15 +30,9 @@ export default function RightContent({ userinfo }) {
   const dispatch = useDispatch();
   const theme = useSelector((state) => state?.common?.theme) || 'light';
   const [full, setFull] = useState(false);
-  const [languageName, setLanguageName] = useState('中文');
+  const activeLanguage = UI_LANGUAGES.find(({ code }) => code === i18n.language) || UI_LANGUAGES[0];
 
   const onToggleTheme = () => dispatch(commonAction.setTheme(theme === 'light' ? 'dark' : 'light'));
-
-  useEffect(() => {
-    const currentLng = i18n.language?.toLowerCase?.();
-    const match = UI_LANGUAGES.find((item) => item.code === currentLng);
-    setLanguageName(match?.name ?? '中文');
-  }, [i18n.language]);
 
   const handleGoNav = (path, params = {}) => navigate(path, params);
 
@@ -57,17 +51,14 @@ export default function RightContent({ userinfo }) {
 
   const onScreenfull = () => {
     if (!screenfull.isEnabled) {
-      message.error({ content: t('common.browserNotSupport') || '浏览器不支持' });
+      message.error({ content: t('common.browserNotSupport') });
       return;
     }
     screenfull.toggle();
     screenfull.on('change', () => setFull((prev) => !prev));
   };
 
-  const onChangeLanguage = (code, name) => {
-    i18n.changeLanguage(code);
-    setLanguageName(name);
-  };
+  const onChangeLanguage = (code) => i18n.changeLanguage(code);
 
   const userMenuItems = [
     {
@@ -90,15 +81,15 @@ export default function RightContent({ userinfo }) {
     key: item.code,
     icon: <GlobalOutlined />,
     label: (
-      <span onClick={() => onChangeLanguage(item.code, item.name)}>
-        {item.name}
+      <span onClick={() => onChangeLanguage(item.code)}>
+        {t(item.labelKey)}
       </span>
     ),
   }));
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-      <Tooltip title={theme === 'light' ? '切换暗黑' : '切换明亮'}>
+      <Tooltip title={theme === 'light' ? t('ui.switch-to-dark-mode') : t('ui.switch-to-light-mode')}>
         <span onClick={onToggleTheme} style={{ cursor: 'pointer' }}>
           {theme === 'light' ? <MoonOutlined /> : <SunOutlined />}
         </span>
@@ -106,7 +97,7 @@ export default function RightContent({ userinfo }) {
       <Dropdown menu={{ items: langMenuItems }} placement="bottomRight">
         <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
           <GlobalOutlined />
-          {languageName}
+          {t(activeLanguage.labelKey)}
         </span>
       </Dropdown>
       <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
@@ -115,7 +106,7 @@ export default function RightContent({ userinfo }) {
           <span>{userinfo?.username}</span>
         </span>
       </Dropdown>
-      <Tooltip title={full ? (t('common.exitFullscreen') || '退出全屏') : (t('common.fullscreen') || '全屏')}>
+      <Tooltip title={full ? (t('common.exitFullscreen')) : (t('common.fullscreen'))}>
         <span onClick={onScreenfull} style={{ cursor: 'pointer' }}>
           {full ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
         </span>

@@ -22,7 +22,7 @@ const Index = (props) => {
   const [initFromValue, setInitFromValue] = useState(null);
   const [permissionOptions, setPermissionOptions] = useState([]);
 
-  head('角色列表');
+  head(t('ui.roles'));
 
   const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
 
@@ -43,74 +43,74 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await props?.roleFunc?.createRole(data);
-      notification.success({ message: '添加成功', description: '添加角色成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.role-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await props?.roleFunc?.modifyRole(data);
-      notification.success({ message: '修改成功', description: '修改角色成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.role-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 2) {
       data.id = initFromValue.id;
       await props?.roleFunc?.assignPermission(data);
-      notification.success({ message: '分配成功', description: '分配角色权限成功' });
+      notification.success({ message: t('ui.assigned-successfully'), description: t('ui.role-permissions-assigned-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const tenancyColumn = {
-    title: '租户',
+    title: t('ui.tenant.field'),
     dataIndex: 'tenancyId',
     valueType: 'select',
     fieldProps: {
-      placeholder: '请选择租户',
+      placeholder: t('ui.select-tenant'),
       allowClear: true,
       options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
     },
-    formItemProps: { rules: [{ required: true, message: '租户不能为空' }] },
+    formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
   };
   const roleColumns = [
     {
-      title: '角色名称',
+      title: t('ui.role-name'),
       dataIndex: 'name',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入角色名称', allowClear: true },
-      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: '最少输入2个字符的角色名称或最多输入50个字符的角色名称' }] },
+      fieldProps: { placeholder: t('ui.enter-role-name'), allowClear: true },
+      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: t('ui.role-name-length-2-to-50') }] },
     },
     {
-      title: '是否启用角色',
+      title: t('ui.role-enabled'),
       dataIndex: 'enable',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择是否启用状态',
+        placeholder: t('ui.select-enabled.field'),
         allowClear: true,
-        options: [{ label: '禁用', value: 0 }, { label: '启用', value: 1 }],
+        options: [{ label: t('ui.disabled'), value: 0 }, { label: t('ui.enabled'), value: 1 }],
       },
     },
     {
-      title: '权限说明',
+      title: t('ui.permission-description'),
       dataIndex: 'description',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入权限说明', allowClear: true },
-      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: '最少输入2个字符的权限说明或最多输入50个字符的权限说明' }] },
+      fieldProps: { placeholder: t('ui.enter-permission-description'), allowClear: true },
+      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: t('ui.permission-description-length-2-to-50') }] },
     },
   ];
   const formColumns = drawType === 2
     ? [{
-      title: '分配权限',
+      title: t('ui.assign-permission'),
       dataIndex: 'ids',
       valueType: 'select',
-      fieldProps: { mode: 'multiple', placeholder: '请选择权限', allowClear: true, options: permissionOptions },
-      formItemProps: { rules: [{ required: true, message: '权限不能为空' }] },
+      fieldProps: { mode: 'multiple', placeholder: t('ui.select-permission'), allowClear: true, options: permissionOptions },
+      formItemProps: { rules: [{ required: true, message: t('ui.permission-is-required') }] },
     }]
     : [
       ...(isSuperAdmin ? [tenancyColumn] : []),
       ...(drawType === 1 ? [{
-        title: '角色所属权限',
+        title: t('ui.role-permissions'),
         dataIndex: 'permissionId',
         valueType: 'select',
-        fieldProps: { mode: 'multiple', placeholder: '请选择角色所属权限', allowClear: true, options: permissionOptions },
-        formItemProps: { rules: [{ required: true, message: '角色所属权限不能为空' }] },
+        fieldProps: { mode: 'multiple', placeholder: t('ui.select-role-permissions'), allowClear: true, options: permissionOptions },
+        formItemProps: { rules: [{ required: true, message: t('ui.role-permissions-is-required') }] },
       }] : []),
       ...roleColumns,
     ];
@@ -135,12 +135,12 @@ const Index = (props) => {
       },
     },
     {
-      name: '角色详情',
+      name: t('ui.role-details'),
       permission: 'role.details',
       click: (data) => navigate(`/control/role/details?id=${data?.id}`),
     },
     {
-      name: '分配角色权限',
+      name: t('ui.assign-role-permissions'),
       permission: 'role.assignpermission',
       click: (data) => {
         props?.roleFunc?.detailsRole({ id: data?.id }).then((res) => {
@@ -150,18 +150,18 @@ const Index = (props) => {
       },
     },
     {
-      name: '删除角色',
+      name: t('ui.delete-role'),
       permission: 'role.delete.[0-9]{1,100}',
       click: (data) => {
         Modal.confirm({
-          title: '确认删除角色',
+          title: t('ui.delete-role.field'),
           icon: <ExclamationCircleOutlined />,
-          content: '删除角色之后将无法恢复,会影响其他用户，请谨慎操作',
-          okText: '确认',
-          cancelText: '取消',
+          content: t('ui.deleting-this-role-is-permanent-and-affects-other-users'),
+          okText: t('ui.confirm'),
+          cancelText: t('ui.cancel'),
           onOk: () => {
             props?.roleFunc?.deleteRole(data?.id).then(() => {
-              notification.success({ message: '删除成功', description: '删除角色成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.role-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -173,30 +173,30 @@ const Index = (props) => {
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', fixed: 'left', width: 80, search: false },
     {
-      title: '所属租户',
+      title: t('ui.tenant'),
       dataIndex: 'tenancyId',
       width: 100,
       key: 'tenancyId',
       search: false,
       render: (_, r) => props?.tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
     },
-    { title: '角色名称', dataIndex: 'name', width: 120, key: 'name' },
+    { title: t('ui.role-name'), dataIndex: 'name', width: 120, key: 'name' },
     {
-      title: '角色状态',
+      title: t('ui.role-status'),
       dataIndex: 'enable',
       width: 100,
       key: 'enable',
       search: false,
       render: (_, record) => {
-        const mapStatus = { 0: '禁用', 1: '启用' };
+        const mapStatus = { 0: t('ui.disabled'), 1: t('ui.enabled') };
         return props?.userInfo?.actions?.includes('role.modifystatus') ? (
           <Switch
             checked={Boolean(record.enable)}
-            checkedChildren="启用"
-            unCheckedChildren="禁用"
+            checkedChildren={t('ui.enabled')}
+            unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
               props?.roleFunc?.modifyStatus({ id: record?.id, status: Number(e) }).then(() => {
-                notification.success({ message: '修改成功', description: '修改角色状态成功' });
+                notification.success({ message: t('ui.updated-successfully'), description: t('ui.role-status-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -206,9 +206,9 @@ const Index = (props) => {
         );
       },
     },
-    { title: '说明', dataIndex: 'description', width: 150, key: 'description', search: false },
+    { title: t('ui.description'), dataIndex: 'description', width: 150, key: 'description', search: false },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       key: 'createTime',
       width: 160,
@@ -225,7 +225,7 @@ const Index = (props) => {
     },
   ];
 
-  const mapTitle = { 0: '添加角色', 1: '修改角色', 2: '分配权限' };
+  const mapTitle = { 0: t('ui.add-role'), 1: t('ui.edit-role'), 2: t('ui.assign-permission') };
 
   return (
     <div>
@@ -239,7 +239,7 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 968 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'role.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
@@ -257,7 +257,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

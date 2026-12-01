@@ -1,3 +1,5 @@
+import { ProDescriptions } from '@ant-design/pro-components';
+import { useTranslation } from 'react-i18next';
 import React, { Fragment, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import * as roleAction from 'store/actions/role';
@@ -6,9 +8,10 @@ import { timeToDate } from 'utils/storage';
 import { bindActionCreators } from 'redux';
 import { useSearchParams } from 'react-router';
 import { head } from 'utils/head';
-import { Descriptions, Tag } from 'antd';
+import { Tag } from 'antd';
 import { ProTableCompat } from 'components/index';
 const Details = (props)=>{
+  const { t } = useTranslation();
   let [searchParams] = useSearchParams();
   const [details, setDetails] = useState(null);
   useEffect(()=>{
@@ -24,12 +27,12 @@ const Details = (props)=>{
     fixed: 'left',
     width: 100
   }, {
-    title: '部门名称',
+    title: t('ui.department-name'),
     dataIndex: 'name',
     width: 100,
     key: 'name'
   },{
-    title: '所属租户',
+    title: t('ui.tenant'),
     dataIndex: 'tenancyId',
     width: 100,
     key: 'tenancyId',
@@ -38,19 +41,19 @@ const Details = (props)=>{
       return <span>{data?.name}</span>;
     }
   }, {
-    title: '部门状态',
+    title: t('ui.department-status'),
     dataIndex: 'enable',
     width: 80,
     key: 'enable',
     render: (text) => {
       const mapStatus = {
-        0: '禁用',
-        1: '启用'
+        0: t('ui.disabled'),
+        1: t('ui.enabled')
       };
       return mapStatus[text];
     }
   }, {
-    title: '创建时间',
+    title: t('ui.created-at'),
     dataIndex: 'createTime',
     key: 'createTime',
     width: 100,
@@ -59,13 +62,13 @@ const Details = (props)=>{
     }
   }];
   const permissionColumns = [{
-    title: '权限ID',
+    title: t('ui.permission-id'),
     dataIndex: 'id',
     key: 'id',
     fixed: 'left',
     width: 100
   }, {
-    title: '所属租户',
+    title: t('ui.tenant'),
     dataIndex: 'tenancyId',
     width: 100,
     key: 'tenancyId',
@@ -74,70 +77,70 @@ const Details = (props)=>{
       return <span>{data?.name}</span>;
     }
   },{
-    title: '权限代码',
+    title: t('ui.permission-code.field'),
     dataIndex: 'code',
     key: 'code',
     width: 100,
   }, {
-    title: '父级id',
+    title: t('ui.parent-id'),
     dataIndex: 'parentId',
     key: 'parentId',
     width: 100,
   }, {
-    title: '权限名称',
+    title: t('ui.permission-name'),
     dataIndex: 'name',
     width: 100,
     key: 'name'
   }, {
-    title: '权限类型',
+    title: t('ui.permission-type'),
     dataIndex: 'type',
     key: 'type',
     width: 80,
     render: (text) => {
       let typeMap = {
-        1: '菜单',
-        2: '菜单条目',
-        3: '功能'
+        1: t('ui.menu'),
+        2: t('ui.menu-item'),
+        3: t('ui.function')
       };
       return typeMap[text];
     }
   }, {
-    title: '是否为系统权限',
+    title: t('ui.system-permission'),
     dataIndex: 'isSystem',
     key: 'isSystem',
     width: 60,
     render: (text) => {
       let sysMap = {
-        1: '是',
-        0: '否'
+        1: t('ui.yes'),
+        0: t('ui.no')
       };
       return sysMap[text];
     }
   }, {
-    title: '说明',
+    title: t('ui.description'),
     dataIndex: 'description',
     width: 150,
     key: 'description'
   }, {
-    title: '是否启用',
+    title: t('ui.enabled.field'),
     dataIndex: 'enable',
     width: 80,
     key: 'enable',
 
     render: (text) => {
       let statusMap = {
-        0: '禁用',
-        1: '启用'
+        0: t('ui.disabled'),
+        1: t('ui.enabled')
       };
       return statusMap[text];
     }
   }, {
-    title: '排序',
+    title: t('ui.sort-order'),
     dataIndex: 'sort',
     width: 50,
     key: 'sort'
   }, {
-    title: '创建时间',
+    title: t('ui.created-at'),
     dataIndex: 'createTime',
     width: 100,
     key: 'createTime',
@@ -147,25 +150,26 @@ const Details = (props)=>{
   }];
   return (
     <div className="role-details">
-      {head('角色详情')}
+      {head(t('ui.role-details'))}
       {
         details && <Fragment>
-          <Descriptions
-            title="角色详情"
+          <ProDescriptions
+            title={t('ui.role-details')}
             bordered
             style={{ marginBottom: '10px' }}
             column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
-          >
-            <Descriptions.Item label="角色名称">{details?.name}</Descriptions.Item>
-            <Descriptions.Item label="是否启用">{details?.enable === 1 ? <Tag color="success">是</Tag> : <Tag color="red">否</Tag>}</Descriptions.Item>
-            <Descriptions.Item label="所属租户">{props?.tenancyList.find(f=>f.id === details?.tenancyId)?.name}</Descriptions.Item>
-            <Descriptions.Item label="角色说明">{details?.description}</Descriptions.Item>
-          </Descriptions>
+            columns={[
+              { title: t('ui.role-name'), render: () => (details?.name) },
+              { title: t('ui.enabled.field'), render: () => (details?.enable === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
+              { title: t('ui.tenant'), render: () => (props?.tenancyList.find(f=>f.id === details?.tenancyId)?.name) },
+              { title: t('ui.role-description'), render: () => (details?.description) },
+            ]}
+          />
 
-          <h3 style={{ fontWeight: 600 }}>所属部门</h3>
+          <h3 style={{ fontWeight: 600 }}>{t('ui.department')}</h3>
           <ProTableCompat dataSource={details?.department} columns={departementColumns} />
 
-          <h3 style={{ fontWeight: 600 }}>拥有权限</h3>
+          <h3 style={{ fontWeight: 600 }}>{t('ui.granted-permissions')}</h3>
           <ProTableCompat dataSource={details?.permission} columns={permissionColumns} />
         </Fragment>
       }

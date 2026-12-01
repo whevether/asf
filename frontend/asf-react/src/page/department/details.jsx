@@ -1,3 +1,5 @@
+import { ProDescriptions } from '@ant-design/pro-components';
+import { useTranslation } from 'react-i18next';
 import React, { Fragment, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import * as departmentAction from 'store/actions/department';
@@ -6,9 +8,10 @@ import { bindActionCreators } from 'redux';
 import { timeToDate } from 'utils/storage';
 import { head } from 'utils/head';
 import { useSearchParams } from 'react-router';
-import { Descriptions, Tag } from 'antd';
+import { Tag } from 'antd';
 import { ProTableCompat } from 'components/index';
 const Details = (props)=>{
+  const { t } = useTranslation();
   let [searchParams] = useSearchParams();
   const [details, setDetails] = useState(null);
   useEffect(()=>{
@@ -18,13 +21,13 @@ const Details = (props)=>{
       });
   },[]);
   const accountColumns = [{
-    title: '账户ID',
+    title: t('ui.account-id'),
     dataIndex: 'id',
     key: 'id',
     fixed: 'left',
     width: 100
   }, {
-    title: '账户头像',
+    title: t('ui.account-avatar'),
     dataIndex: 'avatar',
     key: 'avatar',
     width: 150,
@@ -33,63 +36,63 @@ const Details = (props)=>{
       return <img name="avatar" src={text} style={{ width: '50px', height: '50px', borderRadius: '50%', lineHeight: '50px' }} crossOrigin={text} />;
     }
   }, {
-    title: '账户昵称',
+    title: t('ui.display-name.field'),
     dataIndex: 'name',
     width: 100,
     key: 'name'
   }, {
-    title: '账户名',
+    title: t('account.username'),
     dataIndex: 'username',
     width: 100,
     key: 'username'
   }, {
-    title: '手机号码',
+    title: t('ui.phone-number'),
     dataIndex: 'telPhone',
     width: 100,
     key: 'telPhone'
   }, {
-    title: '邮箱',
+    title: t('ui.email'),
     dataIndex: 'email',
     width: 100,
     key: 'email'
   }, {
-    title: '性别',
+    title: t('ui.gender'),
     dataIndex: 'sex',
     width: 60,
     key: 'sex',
     render: (text) => {
       let sexMap = {
-        0: '未知',
-        1: '男',
-        2: '女'
+        0: t('ui.unknown'),
+        1: t('ui.male'),
+        2: t('ui.female')
       };
       return sexMap[text];
     }
   }, {
-    title: '状态',
+    title: t('ui.status'),
     dataIndex: 'status',
     width: 80,
     key: 'status',
 
     render: (text) => {
       let statusMap = {
-        0: '禁用',
-        1: '启用'
+        0: t('ui.disabled'),
+        1: t('ui.enabled')
       };
       return  statusMap[text];
     }
   }, {
-    title: '登录ip',
+    title: t('ui.login-ip'),
     width: 100,
     dataIndex: 'loginIp',
     key: 'loginIp'
   }, {
-    title: '登录地址',
+    title: t('ui.login-location'),
     dataIndex: 'loginLocation',
     width: 100,
     key: 'loginLocation'
   }, {
-    title: '创建时间',
+    title: t('ui.created-at'),
     dataIndex: 'createTime',
     width: 100,
     key: 'createTime',
@@ -104,29 +107,29 @@ const Details = (props)=>{
     fixed: 'left',
     width: '100px'
   }, {
-    title: '角色名称',
+    title: t('ui.role-name'),
     dataIndex: 'name',
     width: 150,
     key: 'name'
   }, {
-    title: '角色状态',
+    title: t('ui.role-status'),
     dataIndex: 'enable',
     width: 150,
     key: 'enable',
     render: (text) => {
       const mapStatus = {
-        0: '禁用',
-        1: '启用'
+        0: t('ui.disabled'),
+        1: t('ui.enabled')
       };
       return mapStatus[text];
     }
   }, {
-    title: '说明',
+    title: t('ui.description'),
     dataIndex: 'description',
     width: 150,
     key: 'description'
   }, {
-    title: '创建时间',
+    title: t('ui.created-at'),
     dataIndex: 'createTime',
     key: 'createTime',
     width: 200,
@@ -136,25 +139,26 @@ const Details = (props)=>{
   }];
   return (
     <div className="department-details">
-      {head('部门详情')}
+      {head(t('ui.department-details'))}
       {
         details && <Fragment>
-          <Descriptions
-            title="部门详情"
+          <ProDescriptions
+            title={t('ui.department-details')}
             bordered
             style={{ marginBottom: '10px' }}
             column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
-          >
-            <Descriptions.Item label="部门名称">{details?.name}</Descriptions.Item>
-            <Descriptions.Item label="是否启用">{details?.enable === 1 ? <Tag color="success">是</Tag> : <Tag color="red">否</Tag>}</Descriptions.Item>
-            <Descriptions.Item label="所属租户">{props?.tenancyList.find(f=>f.id === details?.tenancyId)?.name}</Descriptions.Item>
-            <Descriptions.Item label="排序">{details?.sort}</Descriptions.Item>
-          </Descriptions>
+            columns={[
+              { title: t('ui.department-name'), render: () => (details?.name) },
+              { title: t('ui.enabled.field'), render: () => (details?.enable === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
+              { title: t('ui.tenant'), render: () => (props?.tenancyList.find(f=>f.id === details?.tenancyId)?.name) },
+              { title: t('ui.sort-order'), render: () => (details?.sort) },
+            ]}
+          />
 
-          <h3 style={{ fontWeight: 600 }}>部门下属账户</h3>
+          <h3 style={{ fontWeight: 600 }}>{t('ui.department-accounts')}</h3>
           <ProTableCompat dataSource={details?.accounts} columns={accountColumns} />
 
-          <h3 style={{ fontWeight: 600 }}>所拥有角色</h3>
+          <h3 style={{ fontWeight: 600 }}>{t('ui.assigned-roles')}</h3>
           <ProTableCompat dataSource={details?.roles} columns={roleColumns} />
         </Fragment>
       }

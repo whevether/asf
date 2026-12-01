@@ -134,9 +134,6 @@ public class TranslateService
   /// <returns></returns>
   public async Task<Result> Modify(Translate translate)
   {
-    if (await _translateRepositories.GetEntity(f =>
-          f.Id != translate.Id && f.TenancyId == translate.TenancyId && f.Value.Equals(translate.Value)) != null)
-      return Result.ReFailure(ResultCodes.TranslateNameExist);
     var isUpdate = await _translateRepositories.Update(translate);
     if (!isUpdate) return Result.ReFailure(ResultCodes.TranslateUpdateError);
     CatalogCache.Clear();

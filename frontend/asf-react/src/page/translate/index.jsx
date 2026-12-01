@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
+import { initI18n } from 'utils/i18n';
 import PropTypes from 'prop-types';
 import * as translateAction from 'store/actions/translate';
 import * as commonAction from 'store/actions/common';
@@ -18,7 +19,7 @@ const Index = (props) => {
   const [drawType, setDrawType] = useState(0);
   const [initFromValue, setInitFromValue] = useState(null);
 
-  head('多语言列表');
+  head(t('ui.translations.field'));
 
   const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
 
@@ -29,71 +30,77 @@ const Index = (props) => {
     }
   };
 
+  const reloadTranslations = () => {
+    props.commonFunc.getTranslatetList().then(initI18n).catch(() => {});
+  };
+
   const onFinish = async (data) => {
     if (drawType === 0) {
       await props?.translateFunc?.createTranslate(data);
-      notification.success({ message: '添加成功', description: '添加多语言成功' });
+      reloadTranslations();
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.translation-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await props?.translateFunc?.modifyTranslate(data);
-      notification.success({ message: '修改成功', description: '修改多语言成功' });
+      reloadTranslations();
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.translation-updated-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const formColumns = [
     {
-      title: '语言',
+      title: t('ui.language'),
       dataIndex: 'countryCode',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择语言',
+        placeholder: t('ui.select-language'),
         allowClear: true,
-        options: [{ label: '中文', value: 'CN' }, { label: 'English', value: 'EN' }],
+        options: [{ label: t('ui.language.chinese'), value: 'CN' }, { label: t('ui.language.english'), value: 'EN' }],
       },
-      formItemProps: { rules: [{ required: true, message: '语言不能为空' }] },
+      formItemProps: { rules: [{ required: true, message: t('ui.language-is-required') }] },
     },
     ...(isSuperAdmin ? [{
-      title: '租户',
+      title: t('ui.tenant.field'),
       dataIndex: 'tenancyId',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择租户',
+        placeholder: t('ui.select-tenant'),
         allowClear: true,
         options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
-      formItemProps: { rules: [{ required: true, message: '租户不能为空' }] },
+      formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
     {
-      title: '多语言名称',
+      title: t('ui.translation-name.field'),
       dataIndex: 'name',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入多语言名称', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '多语言名称不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的多语言名称或最多输入50个字符的多语言名称' }] },
+      fieldProps: { placeholder: t('ui.enter-translation-name'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.translation-name-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.translation-name-length-2-to-50') }] },
     },
     {
-      title: '多语言键',
+      title: t('ui.translation-key'),
       dataIndex: 'key',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入多语言键', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '多语言键不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的多语言键或最多输入50个字符的多语言键' }] },
+      fieldProps: { placeholder: t('ui.enter-translation-key'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.translation-key-is-required') }, { type: 'string', min: 2, max: 500, message: t('ui.translation-key-length-2-to-500') }] },
     },
     {
-      title: '多语言值',
+      title: t('ui.translation-value'),
       dataIndex: 'value',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入多语言值', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '多语言值不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的多语言值或最多输入50个字符的多语言值' }] },
+      fieldProps: { placeholder: t('ui.enter-translation-value'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.translation-value-is-required') }, { type: 'string', max: 5000, message: t('ui.translation-value-max-length') }] },
     },
     {
-      title: '是否管理后台',
+      title: t('ui.admin-translation'),
       dataIndex: 'isAdmin',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择是否管理后台',
+        placeholder: t('ui.select-admin-translation'),
         allowClear: true,
-        options: [{ label: '否', value: 0 }, { label: '是', value: 1 }],
+        options: [{ label: t('ui.no'), value: 0 }, { label: t('ui.yes'), value: 1 }],
       },
     },
   ];
@@ -108,19 +115,20 @@ const Index = (props) => {
       },
     },
     {
-      name: '删除多语言',
+      name: t('ui.delete-translation'),
       isAction: true,
       permission: 'translate.delete.[0-9]{1,100}',
       click: (data) => {
         Modal.confirm({
-          title: '确认删除多语言',
+          title: t('ui.delete-translation.field'),
           icon: <ExclamationCircleOutlined />,
-          content: '删除多语言之后将无法恢复',
-          okText: '确认',
-          cancelText: '取消',
+          content: t('ui.deleting-this-translation-is-permanent'),
+          okText: t('ui.confirm'),
+          cancelText: t('ui.cancel'),
           onOk: () => {
             props?.translateFunc?.deleteTranslate(data.id).then(() => {
-              notification.success({ message: '删除成功', description: '删除多语言成功' });
+              reloadTranslations();
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.translation-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -132,25 +140,25 @@ const Index = (props) => {
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', width: 80, search: false },
     {
-      title: '所属租户',
+      title: t('ui.tenant'),
       dataIndex: 'tenancyId',
       width: 100,
       key: 'tenancyId',
       search: false,
       render: (_, r) => props?.tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
     },
-    { title: '语种代码', dataIndex: 'countryCode', key: 'countryCode', width: 100, search: false },
+    { title: t('ui.language-code'), dataIndex: 'countryCode', key: 'countryCode', width: 100, search: false },
     {
-      title: '是否管理后台',
+      title: t('ui.admin-translation'),
       dataIndex: 'isAdmin',
       key: 'isAdmin',
       width: 100,
       search: false,
-      render: (_, r) => (r.isAdmin === 1 ? '是' : '否'),
+      render: (_, r) => (r.isAdmin === 1 ? t('ui.yes') : t('ui.no')),
     },
-    { title: '多语言名', dataIndex: 'name', key: 'name', width: 120 },
-    { title: '键', dataIndex: 'keys', key: 'keys', width: 120, search: false },
-    { title: '值', dataIndex: 'value', key: 'value', width: 150, search: false },
+    { title: t('ui.translation-name'), dataIndex: 'name', key: 'name', width: 120 },
+    { title: t('ui.key'), dataIndex: 'keys', key: 'keys', width: 120, search: false },
+    { title: t('ui.value'), dataIndex: 'value', key: 'value', width: 150, search: false },
     {
       title: t('common.action'),
       key: 'action',
@@ -173,14 +181,14 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 968 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'translate.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
         ]}
       />
       <DrawerForm
-        title={drawType === 0 ? '添加多语言' : '修改多语言'}
+        title={drawType === 0 ? t('ui.add-translation') : t('ui.edit-translation')}
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
@@ -191,7 +199,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

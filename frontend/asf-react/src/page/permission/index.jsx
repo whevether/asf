@@ -24,7 +24,7 @@ const Index = (props) => {
   const [roleOptions, setRoleOptions] = useState([]);
   const navigate = useNavigate();
 
-  head('权限列表');
+  head(t('ui.permissions'));
 
   useEffect(() => {
     props?.permissionFunc?.fetchPermissionList({ pageSize: 200, pageNo: 1 });
@@ -33,7 +33,7 @@ const Index = (props) => {
   const onAddTree = () => {
     let list = props?.permission?.list || [];
     if (!list.some(f => f.value === '0')) {
-      list = [{ label: '顶级权限', value: '0', children: [] }, ...list];
+      list = [{ label: t('ui.top-level-permission'), value: '0', children: [] }, ...list];
     }
     return list;
   };
@@ -57,101 +57,101 @@ const Index = (props) => {
     if (drawType === 0) {
       data.parentId = data?.parentId?.slice(-1)[0];
       await props?.permissionFunc?.createPermission(data);
-      notification.success({ message: '添加成功', description: '添加权限成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.permission-added-successfully') });
       props?.permissionFunc?.fetchPermissionList({ pageSize: 200 });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.parentId = data?.parentId?.[data?.parentId?.length - 2];
       data.id = initFromValue.id;
       await props?.permissionFunc?.modifyPermission(data);
-      notification.success({ message: '修改成功', description: '修改权限成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.permission-updated-successfully') });
       props?.permissionFunc?.fetchPermissionList({ pageSize: 200 });
       actionRef.current?.reload();
     } else if (drawType === 2) {
       await props?.permissionFunc?.assignPermission({ ...data, ids: permissionIds });
-      notification.success({ message: '分配成功', description: '分配权限成功' });
+      notification.success({ message: t('ui.assigned-successfully'), description: t('ui.permission-assigned-successfully') });
       props?.permissionFunc?.fetchPermissionList({ pageSize: 200 });
       actionRef.current?.reload();
     }
   };
 
-  const yesNoOptions = [{ label: '否', value: 0 }, { label: '是', value: 1 }];
+  const yesNoOptions = [{ label: t('ui.no'), value: 0 }, { label: t('ui.yes'), value: 1 }];
   const formColumns = drawType === 2
     ? [{
-      title: '分配角色',
+      title: t('ui.assign-role'),
       dataIndex: 'id',
       valueType: 'select',
-      fieldProps: { placeholder: '请选择角色', allowClear: true, options: roleOptions },
-      formItemProps: { rules: [{ required: true, message: '角色不能为空' }] },
+      fieldProps: { placeholder: t('ui.select-role'), allowClear: true, options: roleOptions },
+      formItemProps: { rules: [{ required: true, message: t('ui.role-is-required') }] },
     }]
     : [
       ...(isSuperAdmin ? [{
-        title: '租户',
+        title: t('ui.tenant.field'),
         dataIndex: 'tenancyId',
         valueType: 'select',
         fieldProps: {
-          placeholder: '请选择租户',
+          placeholder: t('ui.select-tenant'),
           allowClear: true,
           options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
         },
-        formItemProps: { rules: [{ required: true, message: '租户不能为空' }] },
+        formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
       }] : []),
       {
-        title: '父级权限',
+        title: t('ui.parent-permission'),
         dataIndex: 'parentId',
         valueType: 'cascader',
-        fieldProps: { placeholder: '父级权限', allowClear: true, changeOnSelect: true, options: onAddTree() },
-        formItemProps: { rules: [{ required: true, message: '父级权限不能为空' }] },
+        fieldProps: { placeholder: t('ui.parent-permission'), allowClear: true, changeOnSelect: true, options: onAddTree() },
+        formItemProps: { rules: [{ required: true, message: t('ui.parent-permission-is-required') }] },
       },
       {
-        title: '权限代码(页面路径,不包含域名)',
+        title: t('ui.permission-code-page-path-without-domain'),
         dataIndex: 'code',
         valueType: 'text',
-        fieldProps: { placeholder: '请输入权限代码(页面路径)', allowClear: true },
-        formItemProps: { rules: [{ required: true, message: '权限类型不能为空' }, { type: 'string', min: 1, max: 50, message: '最少输入1个字符的权限代码(页面路径)或最多输入50个字符的权限代码(页面路径)' }] },
+        fieldProps: { placeholder: t('ui.enter-permission-code-page-path'), allowClear: true },
+        formItemProps: { rules: [{ required: true, message: t('ui.permission-type-is-required') }, { type: 'string', min: 1, max: 50, message: t('ui.permission-code-page-path-length-1-to-50') }] },
       },
       {
-        title: '权限名称',
+        title: t('ui.permission-name'),
         dataIndex: 'name',
         valueType: 'text',
-        fieldProps: { placeholder: '请输入权限名称', allowClear: true },
-        formItemProps: { rules: [{ required: true, message: '权限类型不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的权限名或最多输入50个字符的权限名称' }] },
+        fieldProps: { placeholder: t('ui.enter-permission-name'), allowClear: true },
+        formItemProps: { rules: [{ required: true, message: t('ui.permission-type-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.permission-name-length-2-to-50') }] },
       },
       {
-        title: '权限说明',
+        title: t('ui.permission-description'),
         dataIndex: 'description',
         valueType: 'text',
-        fieldProps: { placeholder: '请输入权限说明', allowClear: true },
-        formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: '最少输入2个字符的权限说明或最多输入50个字符的权限说明' }] },
+        fieldProps: { placeholder: t('ui.enter-permission-description'), allowClear: true },
+        formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: t('ui.permission-description-length-2-to-50') }] },
       },
       {
-        title: '权限类型',
+        title: t('ui.permission-type'),
         dataIndex: 'type',
         valueType: 'select',
         fieldProps: {
-          placeholder: '请选择权限类型',
+          placeholder: t('ui.select-permission-type'),
           allowClear: true,
-          options: [{ label: '菜单', value: 1 }, { label: '菜单条目', value: 2 }, { label: '功能', value: 3 }],
+          options: [{ label: t('ui.menu'), value: 1 }, { label: t('ui.menu-item'), value: 2 }, { label: t('ui.function'), value: 3 }],
         },
-        formItemProps: { rules: [{ required: true, message: '权限类型不能为空' }] },
+        formItemProps: { rules: [{ required: true, message: t('ui.permission-type-is-required') }] },
       },
       {
-        title: '是否为系统权限',
+        title: t('ui.system-permission'),
         dataIndex: 'isSystem',
         valueType: 'select',
-        fieldProps: { placeholder: '请选择是否为系统权限', allowClear: true, options: yesNoOptions },
+        fieldProps: { placeholder: t('ui.select-system-permission'), allowClear: true, options: yesNoOptions },
       },
       {
-        title: '排序',
+        title: t('ui.sort-order'),
         dataIndex: 'sort',
         valueType: 'digit',
-        fieldProps: { placeholder: '请输入排序', stringMode: true, style: { width: '100%' } },
+        fieldProps: { placeholder: t('ui.enter-sort-order'), stringMode: true, style: { width: '100%' } },
       },
       {
-        title: '是否启用',
+        title: t('ui.enabled.field'),
         dataIndex: 'enable',
         valueType: 'select',
-        fieldProps: { placeholder: '请选择是否启用', allowClear: true, options: yesNoOptions },
+        fieldProps: { placeholder: t('ui.select-enabled'), allowClear: true, options: yesNoOptions },
       },
     ];
 
@@ -178,31 +178,31 @@ const Index = (props) => {
       onOpenDarw(1);
     }
   }, {
-    name: '权限详情',
+    name: t('ui.permission-details'),
     permission: 'permission.details',
     click: (data) => navigate(`/control/permission/details?id=${data?.id}&parentId=${data?.parentId}`)
   }, {
-    name: '分配权限到角色',
+    name: t('ui.assign-permissions-to-role'),
     permission: 'permission.assignpermission',
     click: (data) => {
       setPermissionIds([data.id]);
       onOpenDarw(2);
     }
   }, {
-    name: '删除权限',
+    name: t('ui.delete-permission'),
     isAction: true,
     permission: 'permission.delete.[0-9]{1,100}',
     click: (data) => {
       Modal.confirm({
-        title: '确人删除权限!!!',
+        title: t('ui.delete-this-permission'),
         icon: <ExclamationCircleOutlined />,
-        content: '删除权限用户的所有数关联权限也会删除!!!',
-        okText: '确认',
-        cancelText: '取消',
+        content: t('ui.deleting-this-permission-also-removes-its-assignments'),
+        okText: t('ui.confirm'),
+        cancelText: t('ui.cancel'),
         onOk: () => {
           props?.permissionFunc?.deletePermission(data?.id)
             .then(() => {
-              notification.success({ message: '删除成功', description: '删除权限成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.permission-deleted-successfully') });
               props?.permissionFunc?.fetchPermissionList({ pageSize: 200 });
               actionRef.current?.reload();
             });
@@ -212,9 +212,9 @@ const Index = (props) => {
   }];
 
   const columns = [
-    { title: '权限ID', dataIndex: 'id', key: 'id', fixed: 'left', width: 100, search: false },
+    { title: t('ui.permission-id'), dataIndex: 'id', key: 'id', fixed: 'left', width: 100, search: false },
     {
-      title: '所属租户',
+      title: t('ui.tenant'),
       dataIndex: 'tenancyId',
       width: 100,
       key: 'tenancyId',
@@ -224,42 +224,42 @@ const Index = (props) => {
         return <span>{data?.name}</span>;
       }
     },
-    { title: '权限代码', dataIndex: 'code', key: 'code', width: 100 },
-    { title: '父级id', dataIndex: 'parentId', key: 'parentId', width: 100, search: false },
-    { title: '权限名称', dataIndex: 'name', key: 'name', width: 100 },
+    { title: t('ui.permission-code.field'), dataIndex: 'code', key: 'code', width: 100 },
+    { title: t('ui.parent-id'), dataIndex: 'parentId', key: 'parentId', width: 100, search: false },
+    { title: t('ui.permission-name'), dataIndex: 'name', key: 'name', width: 100 },
     {
-      title: '权限类型',
+      title: t('ui.permission-type'),
       dataIndex: 'type',
       key: 'type',
       width: 80,
       valueType: 'select',
-      valueEnum: { 1: { text: '菜单' }, 2: { text: '菜单条目' }, 3: { text: '功能' } }
+      valueEnum: { 1: { text: t('ui.menu') }, 2: { text: t('ui.menu-item') }, 3: { text: t('ui.function') } }
     },
     {
-      title: '是否为系统权限',
+      title: t('ui.system-permission'),
       dataIndex: 'isSystem',
       key: 'isSystem',
       width: 60,
       search: false,
-      render: (text) => ({ 1: '是', 0: '否' }[text])
+      render: (text) => ({ 1: t('ui.yes'), 0: t('ui.no') }[text])
     },
-    { title: '说明', dataIndex: 'description', width: 150, key: 'description', search: false },
+    { title: t('ui.description'), dataIndex: 'description', width: 150, key: 'description', search: false },
     {
-      title: '是否启用',
+      title: t('ui.enabled.field'),
       dataIndex: 'enable',
       width: 80,
       key: 'enable',
       search: false,
       render: (text, record) => {
-        let statusMap = { 0: '禁用', 1: '启用' };
+        let statusMap = { 0: t('ui.disabled'), 1: t('ui.enabled') };
         return props?.userInfo?.actions?.includes('permission.modifystatus') ? (
           <Switch
             checked={Boolean(text)}
-            checkedChildren="启用"
-            unCheckedChildren="禁用"
+            checkedChildren={t('ui.enabled')}
+            unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
               props?.permissionFunc?.modifyStatus({ id: record?.id, status: Number(e) }).then(() => {
-                notification.success({ message: '修改成功', description: '修改权限状态成功' });
+                notification.success({ message: t('ui.updated-successfully'), description: t('ui.permission-status-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -267,9 +267,9 @@ const Index = (props) => {
         ) : statusMap[text];
       }
     },
-    { title: '排序', dataIndex: 'sort', width: 50, key: 'sort', search: false },
+    { title: t('ui.sort-order'), dataIndex: 'sort', width: 50, key: 'sort', search: false },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       width: 100,
       key: 'createTime',
@@ -286,7 +286,7 @@ const Index = (props) => {
     }
   ];
 
-  const mapTitle = { 0: '添加权限', 1: '修改权限', 2: '分配角色' };
+  const mapTitle = { 0: t('ui.add-permission'), 1: t('ui.edit-permission'), 2: t('ui.assign-role') };
 
   const rowSelection = {
     checkStrictly: false,
@@ -310,7 +310,7 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 1400 }}
-        pagination={{ pageSize: 200, pageSizeOptions: ['200', '500', '1000'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 200, pageSizeOptions: ['200', '500', '1000'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         rowSelection={rowSelection}
         toolBarRender={() => [
@@ -324,14 +324,14 @@ const Index = (props) => {
             key="assign"
             userInfo={props?.userInfo}
             list={[{
-              name: '分配权限到角色',
+              name: t('ui.assign-permissions-to-role'),
               permission: 'permission.assignpermission',
               rest: { disabled: permissionIds?.length === 0 },
               type: 'primary',
               icon: <CloudSyncOutlined />,
               click: () => {
                 if (permissionIds?.length === 0) {
-                  notification.error({ message: '权限不能为空,请先选择权限' });
+                  notification.error({ message: t('ui.select-a-permission-first') });
                   return;
                 }
                 setInitFromValue(null);
@@ -354,7 +354,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

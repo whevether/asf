@@ -18,7 +18,7 @@ const Index = (props) => {
   const [drawType, setDrawType] = useState(0);
   const [initFromValue, setInitFromValue] = useState(null);
 
-  head('字典列表');
+  head(t('ui.dictionary'));
 
   const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
 
@@ -32,72 +32,72 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await props?.dictionaryFunc?.createDictionary(data);
-      notification.success({ message: '添加成功', description: '添加字典成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.dictionary-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await props?.dictionaryFunc?.modifyDictionary(data);
-      notification.success({ message: '修改成功', description: '修改字典成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.dictionary-updated-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const formColumns = [
     ...(isSuperAdmin ? [{
-      title: '租户',
+      title: t('ui.tenant.field'),
       dataIndex: 'tenancyId',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择租户',
+        placeholder: t('ui.select-tenant'),
         allowClear: true,
         options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
-      formItemProps: { rules: [{ required: true, message: '租户不能为空' }] },
+      formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
     {
-      title: '会员所属国家',
+      title: t('ui.member-country'),
       dataIndex: 'countryCode',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择会员所属国家',
+        placeholder: t('ui.select-member-country'),
         allowClear: true,
         options: (props?.countryList || []).map((item) => ({ label: item.name, value: item.id })),
       },
-      formItemProps: { rules: [{ required: true, message: '所属国家不能为空' }] },
+      formItemProps: { rules: [{ required: true, message: t('ui.member-country-is-required') }] },
     },
     {
-      title: '字典名称',
+      title: t('ui.dictionary-name.field'),
       dataIndex: 'name',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入字典名称', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '字典名称不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的字典名称或最多输入50个字符的字典名称' }] },
+      fieldProps: { placeholder: t('ui.enter-dictionary-name'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.dictionary-name-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.dictionary-name-length-2-to-50') }] },
     },
     {
-      title: '字典键',
+      title: t('ui.dictionary-key'),
       dataIndex: 'key',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入字典键', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '字典键不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的字典键或最多输入50个字符的字典键' }] },
+      fieldProps: { placeholder: t('ui.enter-dictionary-key'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.dictionary-key-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.dictionary-key-length-2-to-50') }] },
     },
     {
-      title: '字典值',
+      title: t('ui.dictionary-value'),
       dataIndex: 'value',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入字典值', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '字典值不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的字典值或最多输入50个字符的字典值' }] },
+      fieldProps: { placeholder: t('ui.enter-dictionary-value'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.dictionary-value-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.dictionary-value-length-2-to-50') }] },
     },
     {
-      title: '字典编码',
+      title: t('ui.dictionary-code'),
       dataIndex: 'code',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入字典编码', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '字典编码不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的字典编码或最多输入50个字符的字典编码' }] },
+      fieldProps: { placeholder: t('ui.enter-dictionary-code'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.dictionary-code-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.dictionary-code-length-2-to-50') }] },
     },
     {
-      title: '字典额外配置',
+      title: t('ui.dictionary-configuration'),
       dataIndex: 'option',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入字典额外配置', allowClear: true },
+      fieldProps: { placeholder: t('ui.enter-dictionary-configuration'), allowClear: true },
     },
   ];
 
@@ -123,19 +123,19 @@ const Index = (props) => {
       },
     },
     {
-      name: '删除字典',
+      name: t('ui.delete-dictionary'),
       isAction: true,
       permission: 'dictionary.delete.[0-9]{1,100}',
       click: (data) => {
         Modal.confirm({
-          title: '确认删除字典',
+          title: t('ui.delete-dictionary.field'),
           icon: <ExclamationCircleOutlined />,
-          content: '删除字典之后将无法恢复',
-          okText: '确认',
-          cancelText: '取消',
+          content: t('ui.deleting-this-dictionary-is-permanent'),
+          okText: t('ui.confirm'),
+          cancelText: t('ui.cancel'),
           onOk: () => {
             props?.dictionaryFunc?.deleteDictionary(data.id).then(() => {
-              notification.success({ message: '删除成功', description: '删除字典成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.dictionary-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -147,7 +147,7 @@ const Index = (props) => {
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', width: 100, search: false },
     {
-      title: '所属租户',
+      title: t('ui.tenant'),
       dataIndex: 'tenancyId',
       width: 100,
       key: 'tenancyId',
@@ -157,11 +157,11 @@ const Index = (props) => {
         return t?.name ?? '-';
       },
     },
-    { title: '字典名', dataIndex: 'name', key: 'name', width: 100 },
-    { title: '键', dataIndex: 'key', key: 'key', width: 100, search: false },
-    { title: '值', dataIndex: 'value', key: 'value', width: 100, search: false },
+    { title: t('ui.dictionary-name'), dataIndex: 'name', key: 'name', width: 100 },
+    { title: t('ui.key'), dataIndex: 'key', key: 'key', width: 100, search: false },
+    { title: t('ui.value'), dataIndex: 'value', key: 'value', width: 100, search: false },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       width: 160,
       key: 'createTime',
@@ -178,7 +178,7 @@ const Index = (props) => {
     },
   ];
 
-  const mapTitle = { 0: '添加字典', 1: '修改字典' };
+  const mapTitle = { 0: t('ui.add-dictionary'), 1: t('ui.edit-dictionary') };
 
   return (
     <div>
@@ -188,7 +188,7 @@ const Index = (props) => {
         request={request}
         columns={columns}
         scroll={{ x: 968 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => `总条目: ${total} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl
@@ -211,7 +211,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

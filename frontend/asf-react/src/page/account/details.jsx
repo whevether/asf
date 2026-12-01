@@ -1,4 +1,6 @@
-import { Card, Row, Col, Avatar, Tag, notification, Modal, Upload } from 'antd';
+import { ProCard } from '@ant-design/pro-components';
+import { useTranslation } from 'react-i18next';
+import { Row, Col, Avatar, Tag, notification, Modal, Upload } from 'antd';
 import React, { Fragment, useEffect, useState } from 'react';
 import { head } from 'utils/head';
 import * as accountAction from 'store/actions/account';
@@ -11,6 +13,7 @@ import PropTypes from 'prop-types';
 import { timeToDate } from 'utils/storage';
 import { ProTableCompat } from 'components/index';
 const Details = (props) => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -28,13 +31,13 @@ const Details = (props) => {
     onGetAaccountDetails();
   }, []);
   const mapSex = {
-    0: '未知',
-    1: '男',
-    2: '女'
+    0: t('ui.unknown'),
+    1: t('ui.male'),
+    2: t('ui.female')
   };
   const mapStatus = {
-    0: '禁用',
-    1: '启用'
+    0: t('ui.disabled'),
+    1: t('ui.enabled')
   };
   const postColumns = [{
     title: 'ID',
@@ -42,7 +45,7 @@ const Details = (props) => {
     key: 'id',
     width: '100px'
   }, {
-    title: '所属租户',
+    title: t('ui.tenant'),
     dataIndex: 'tenancyId',
     width: 150,
     key: 'tenancyId',
@@ -51,29 +54,29 @@ const Details = (props) => {
       return <span>{data?.name}</span>;
     }
   }, {
-    title: '岗位名',
+    title: t('ui.position-name'),
     dataIndex: 'name',
     key: 'name',
     width: '100px'
   }, {
-    title: '排序',
+    title: t('ui.sort-order'),
     dataIndex: 'sort',
     key: 'sore',
     width: '100px'
   }, {
-    title: '岗位说明',
+    title: t('ui.position-description'),
     dataIndex: 'description',
     key: 'description',
     width: '100px'
   }, {
-    title: '状态',
+    title: t('ui.status'),
     dataIndex: 'enable',
     key: 'enable',
     render: (text) => {
       return mapStatus[text];
     }
   }, {
-    title: '创建时间',
+    title: t('ui.created-at'),
     dataIndex: 'createTime',
     key: 'createTime',
     render: (text) => {
@@ -87,7 +90,7 @@ const Details = (props) => {
     fixed: 'left',
     width: '100px'
   }, {
-    title: '所属租户',
+    title: t('ui.tenant'),
     dataIndex: 'tenancyId',
     width: 150,
     key: 'tenancyId',
@@ -96,12 +99,12 @@ const Details = (props) => {
       return <span>{data?.name}</span>;
     }
   }, {
-    title: '角色名称',
+    title: t('ui.role-name'),
     dataIndex: 'name',
     width: 150,
     key: 'name'
   }, {
-    title: '角色状态',
+    title: t('ui.role-status'),
     dataIndex: 'enable',
     width: 150,
     key: 'enable',
@@ -109,12 +112,12 @@ const Details = (props) => {
       return mapStatus[text];
     }
   }, {
-    title: '说明',
+    title: t('ui.description'),
     dataIndex: 'description',
     width: 150,
     key: 'description'
   }, {
-    title: '创建时间',
+    title: t('ui.created-at'),
     dataIndex: 'createTime',
     key: 'createTime',
     width: 200,
@@ -124,68 +127,68 @@ const Details = (props) => {
   }];
   return (
     <div className="account-details">
-      {head('账户详情')}
+      {head(t('ui.account-details'))}
       <Row gutter={24}>
         <Col lg={8} md={24} sm={24}>
-          <Card variant="borderless" style={{ marginBottom: 24 }} loading={loading}>
+          <ProCard variant="borderless" style={{ marginBottom: 24 }} loading={loading}>
             <Fragment>
               <div className="avatarHolder">
                 <Avatar alt="" src={decodeURIComponent(details?.avatar)} className="avatar" onClick={() => setShowModal(true)} style={{cursor: 'pointer'}}/>
-                <div className="name m-10">用户名称: <Tag color="#108ee9">{details?.name}</Tag></div>
-                <div className="m-10">用户账号: <Tag color="#108ee9">{details?.username}</Tag></div>
-                <div className="m-10">用户标识: <Tag color="#108ee9">{details?.id}</Tag></div>
+                <div className="name m-10">{t('ui.name.label')} <Tag color="#108ee9">{details?.name}</Tag></div>
+                <div className="m-10">{t('ui.username.label')} <Tag color="#108ee9">{details?.username}</Tag></div>
+                <div className="m-10">{t('ui.user-id.label')} <Tag color="#108ee9">{details?.id}</Tag></div>
               </div>
               <div className="detail">
                 <p>
                   <AppstoreAddOutlined
                     style={{ marginRight: 8 }} />
-                  最后登陆ip: <Tag color="#108ee9">{details?.loginIp}</Tag>
+                  {t('ui.last-login-ip.label')} <Tag color="#108ee9">{details?.loginIp}</Tag>
                 </p>
                 <p>
                   <AimOutlined
                     style={{ marginRight: 8 }} />
-                  最后登陆地址: <Tag color="#108ee9">{details?.loginLocation}</Tag>
+                  {t('ui.last-login-location.label')} <Tag color="#108ee9">{details?.loginLocation}</Tag>
                 </p>
                 <p>
                   <FieldTimeOutlined
                     style={{ marginRight: 8 }} />
-                  最后登陆时间: <Tag color="#108ee9">{timeToDate(details?.loginTime, 'YYYY-MM-DD  HH:mm:ss')}</Tag>
+                  {t('ui.last-login-time.label')} <Tag color="#108ee9">{timeToDate(details?.loginTime, 'YYYY-MM-DD  HH:mm:ss')}</Tag>
                 </p>
                 <p>
                   <PhoneOutlined
                     style={{ marginRight: 8 }} />
-                  手机号码: <Tag color="#108ee9">{details?.telPhone}</Tag>
+                  {t('ui.phone-number.label')} <Tag color="#108ee9">{details?.telPhone}</Tag>
                 </p>
                 <p>
                   <AlignCenterOutlined
                     style={{ marginRight: 8 }} />
-                  邮箱地址: <Tag color="#108ee9">{details?.email}</Tag>
+                  {t('ui.email-address.label')} <Tag color="#108ee9">{details?.email}</Tag>
                 </p>
                 <p>
                   <UsergroupDeleteOutlined
                     style={{ marginRight: 8 }} />
-                  账号性别: <Tag color="#108ee9">{mapSex[details?.sex]}</Tag>
+                  {t('ui.gender.label')} <Tag color="#108ee9">{mapSex[details?.sex]}</Tag>
                 </p>
                 <p>
                   <UserOutlined
                     style={{ marginRight: 8 }} />
-                  账号状态: <Tag color="#108ee9">{mapStatus[details?.status]}</Tag>
+                  {t('ui.account-status.label')} <Tag color="#108ee9">{mapStatus[details?.status]}</Tag>
                 </p>
                 <p>
                   <UserSwitchOutlined
                     style={{ marginRight: 8 }} />
-                  所属部门: <Tag color="#108ee9">{details?.department?.name}</Tag>
+                  {t('ui.department.label')} <Tag color="#108ee9">{details?.department?.name}</Tag>
                 </p>
                 <p>
                   <BankOutlined style={{ marginRight: 8 }} />
-                  所属租户: <Tag color="#108ee9">{details?.tenancys?.name}</Tag>
+                  {t('ui.tenant.label')} <Tag color="#108ee9">{details?.tenancys?.name}</Tag>
                 </p>
               </div>
             </Fragment>
-          </Card>
+          </ProCard>
         </Col>
         <Col lg={16} md={24} sm={24}>
-          <Card
+          <ProCard
             className="tabsCard"
             variant="borderless"
             loading={loading}
@@ -193,19 +196,19 @@ const Details = (props) => {
             {
               details && <Fragment>
                 <div className="userinfo-wrapper">
-                  <h3 style={{ fontWeight: 600 }}>用户角色</h3>
+                  <h3 style={{ fontWeight: 600 }}>{t('ui.user-roles')}</h3>
                   <ProTableCompat dataSource={details?.roles} columns={roleColumns} />
                 </div>
                 <div className="userinfo-wrapper">
-                  <h3 style={{ fontWeight: 600 }}>用户岗位</h3>
+                  <h3 style={{ fontWeight: 600 }}>{t('ui.user-positions')}</h3>
                   <ProTableCompat dataSource={details?.posts} columns={postColumns} />
                 </div>
               </Fragment>
             }
-          </Card>
+          </ProCard>
         </Col>
       </Row>
-      <Modal title="修改头像" open={showModal} closable={true} onCancel={()=>setShowModal(false)} onOk={()=>setShowModal(false)}>
+      <Modal title={t('ui.edit-avatar')} open={showModal} closable={true} onCancel={()=>setShowModal(false)} onOk={()=>setShowModal(false)}>
         <Upload.Dragger name="files" customRequest={(obj) => {
           let formData = new FormData();
           formData.append('file', obj.file);
@@ -213,7 +216,7 @@ const Details = (props) => {
           props?.commonFunc?.upload(formData)
             .then(res => {
               if (res?.length <= 0) {
-                notification.error({ message: '上传头像为空，请确认' });
+                notification.error({ message: t('ui.select-an-avatar-to-upload') });
                 return;
               }
               props?.accountFunc.modifyAccountAvatar({ id: details?.id, avatar: res[0]?.url })
@@ -225,14 +228,14 @@ const Details = (props) => {
         }} beforeUpload={(file) => {
           const isImg = file.type === 'image/png' || file.type === 'image/jpg' || file.type === 'image/jpeg' || file.type === 'image/gif' || file.type === 'image/svg+xml';
           if (!isImg) {
-            notification.error({ message: '只能上传图片格式' });
+            notification.error({ message: t('ui.only-image-files-are-allowed') });
           }
           return isImg;
         }} accept="image/*">
           <p className="ant-upload-drag-icon">
             <InboxOutlined />
           </p>
-          <p className="ant-upload-text">单击或拖动文件到此区域进行上载</p>
+          <p className="ant-upload-text">{t('ui.click-or-drag-a-file-here-to-upload')}</p>
         </Upload.Dragger>
       </Modal>
     </div>

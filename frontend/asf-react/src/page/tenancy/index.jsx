@@ -6,42 +6,42 @@ import PropTypes from 'prop-types';
 import * as tenancyAction from 'store/actions/tenancy';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
-import { Descriptions, Modal, notification, Tag } from 'antd';
+import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
+import { Modal, notification, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { ProTableCompat, AuthControl } from 'components/index';
 
-const accountColumns = [
-  { title: '账户ID', dataIndex: 'id', key: 'id', width: 80 },
+const getAccountColumns = (t) => [
+  { title: t('ui.account-id'), dataIndex: 'id', key: 'id', width: 80 },
   {
-    title: '账户头像',
+    title: t('ui.account-avatar'),
     dataIndex: 'avatar',
     key: 'avatar',
     width: 80,
     render: (_, r) => r.avatar ? <img src={decodeURIComponent(r.avatar)} alt="" style={{ width: 40, height: 40, borderRadius: '50%' }} /> : '-',
   },
-  { title: '账户昵称', dataIndex: 'name', width: 100, key: 'name' },
-  { title: '账户名', dataIndex: 'username', width: 100, key: 'username' },
-  { title: '手机号码', dataIndex: 'telPhone', width: 120, key: 'telPhone' },
-  { title: '邮箱', dataIndex: 'email', width: 140, key: 'email' },
+  { title: t('ui.display-name.field'), dataIndex: 'name', width: 100, key: 'name' },
+  { title: t('account.username'), dataIndex: 'username', width: 100, key: 'username' },
+  { title: t('ui.phone-number'), dataIndex: 'telPhone', width: 120, key: 'telPhone' },
+  { title: t('ui.email'), dataIndex: 'email', width: 140, key: 'email' },
   {
-    title: '性别',
+    title: t('ui.gender'),
     dataIndex: 'sex',
     width: 60,
     key: 'sex',
-    render: (_, r) => ({ 0: '未知', 1: '男', 2: '女' }[r.sex] ?? '-'),
+    render: (_, r) => ({ 0: t('ui.unknown'), 1: t('ui.male'), 2: t('ui.female') }[r.sex] ?? '-'),
   },
   {
-    title: '状态',
+    title: t('ui.status'),
     dataIndex: 'status',
     width: 80,
     key: 'status',
-    render: (_, r) => (r.status === 0 ? '禁用' : '启用'),
+    render: (_, r) => (r.status === 0 ? t('ui.disabled') : t('ui.enabled')),
   },
-  { title: '登录ip', dataIndex: 'loginIp', width: 120, key: 'loginIp' },
-  { title: '登录地址', dataIndex: 'loginLocation', width: 120, key: 'loginLocation' },
+  { title: t('ui.login-ip'), dataIndex: 'loginIp', width: 120, key: 'loginIp' },
+  { title: t('ui.login-location'), dataIndex: 'loginLocation', width: 120, key: 'loginLocation' },
   {
-    title: '创建时间',
+    title: t('ui.created-at'),
     dataIndex: 'createTime',
     width: 160,
     key: 'createTime',
@@ -56,7 +56,7 @@ const Index = (props) => {
   const [drawType, setDrawType] = useState(0);
   const [initFromValue, setInitFromValue] = useState(null);
 
-  head('租户列表');
+  head(t('ui.tenants'));
 
   const onOpenDarw = (type) => {
     if (type === 0 || type === 1) {
@@ -68,51 +68,51 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await props?.tenancyFunc?.createTenancy(data);
-      notification.success({ message: '添加成功', description: '添加租户成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.tenant-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await props?.tenancyFunc?.modifyTenancy(data);
-      notification.success({ message: '修改成功', description: '修改租户成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.tenant-updated-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const formColumns = [
     {
-      title: '租户名称',
+      title: t('ui.tenant-name.field'),
       dataIndex: 'name',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入租户名称', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '租户名称不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的租户名称或最多输入50个字符的租户名称' }] },
+      fieldProps: { placeholder: t('ui.enter-tenant-name'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.tenant-name-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.tenant-name-length-2-to-50') }] },
     },
     {
-      title: '排序',
+      title: t('ui.sort-order'),
       dataIndex: 'sort',
       valueType: 'digit',
-      fieldProps: { placeholder: '请输入租户排序', stringMode: true, style: { width: '100%' } },
+      fieldProps: { placeholder: t('ui.enter-tenant-sort-order'), stringMode: true, style: { width: '100%' } },
     },
     {
-      title: '等级',
+      title: t('ui.level'),
       dataIndex: 'level',
       valueType: 'digit',
-      fieldProps: { placeholder: '请输入租户等级', stringMode: true, style: { width: '100%' } },
+      fieldProps: { placeholder: t('ui.enter-tenant-level'), stringMode: true, style: { width: '100%' } },
     },
     {
-      title: '租户状态',
+      title: t('ui.tenant-status'),
       dataIndex: 'status',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择租户状态',
+        placeholder: t('ui.select-tenant-status'),
         allowClear: true,
-        options: [{ label: '禁用', value: 0 }, { label: '启用', value: 1 }],
+        options: [{ label: t('ui.disabled'), value: 0 }, { label: t('ui.enabled'), value: 1 }],
       },
     },
   ];
 
   const list = [
     {
-      name: '租户详情',
+      name: t('ui.tenant-details'),
       permission: 'tenancy.details',
       click: (data) => {
         props?.tenancyFunc?.detailsTenancy({ id: data?.id }).then((res) => {
@@ -120,15 +120,18 @@ const Index = (props) => {
             width: '90%',
             content: (
               <>
-                <Descriptions title="租户详情" bordered column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}>
-                  <Descriptions.Item label="租户名称">{res?.name}</Descriptions.Item>
-                  <Descriptions.Item label="排序">{res?.sort}</Descriptions.Item>
-                  <Descriptions.Item label="是否启用">{res?.status === 0 ? <Tag color="red">禁用</Tag> : <Tag color="success">启用</Tag>}</Descriptions.Item>
-                  <Descriptions.Item label="租户级别">{res?.level}</Descriptions.Item>
-                  <Descriptions.Item label="创建时间">{timeToDate(res?.createTime, 'YYYY-MM-DD HH:mm:ss')}</Descriptions.Item>
-                </Descriptions>
-                <h3 style={{ fontWeight: 600 }}>租户下属账户</h3>
-                <ProTableCompat dataSource={res?.accounts} columns={accountColumns} />
+                <ProDescriptions
+                  title={t('ui.tenant-details')} bordered column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
+                  columns={[
+                    { title: t('ui.tenant-name.field'), render: () => (res?.name) },
+                    { title: t('ui.sort-order'), render: () => (res?.sort) },
+                    { title: t('ui.enabled.field'), render: () => (res?.status === 0 ? <Tag color="red">{t('ui.disabled')}</Tag> : <Tag color="success">{t('ui.enabled')}</Tag>) },
+                    { title: t('ui.tenant-level'), render: () => (res?.level) },
+                    { title: t('ui.created-at'), render: () => (timeToDate(res?.createTime, 'YYYY-MM-DD HH:mm:ss')) },
+                  ]}
+                />
+                <h3 style={{ fontWeight: 600 }}>{t('ui.tenant-accounts')}</h3>
+                <ProTableCompat dataSource={res?.accounts} columns={getAccountColumns(t)} />
               </>
             ),
           });
@@ -144,19 +147,19 @@ const Index = (props) => {
       },
     },
     {
-      name: '删除租户',
+      name: t('ui.delete-tenant'),
       isAction: true,
       permission: 'tenancy.delete',
       click: (data) => {
         Modal.confirm({
-          title: '确认删除租户',
+          title: t('ui.delete-tenant.field'),
           icon: <ExclamationCircleOutlined />,
-          content: '删除租户之后将无法恢复',
-          okText: '确认',
-          cancelText: '取消',
+          content: t('ui.deleting-this-tenant-is-permanent'),
+          okText: t('ui.confirm'),
+          cancelText: t('ui.cancel'),
           onOk: () => {
             props?.tenancyFunc?.deleteTenancy({ id: data.id, status: 1 }).then(() => {
-              notification.success({ message: '删除成功', description: '删除租户成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.tenant-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -167,19 +170,19 @@ const Index = (props) => {
 
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', fixed: 'left', width: 80, search: false },
-    { title: '租户名', dataIndex: 'name', key: 'name', width: 120 },
-    { title: '排序', dataIndex: 'sort', key: 'sort', width: 80, search: false },
-    { title: '优先级', dataIndex: 'level', key: 'level', width: 80, search: false },
+    { title: t('ui.tenant-name'), dataIndex: 'name', key: 'name', width: 120 },
+    { title: t('ui.sort-order'), dataIndex: 'sort', key: 'sort', width: 80, search: false },
+    { title: t('ui.priority'), dataIndex: 'level', key: 'level', width: 80, search: false },
     {
-      title: '状态',
+      title: t('ui.status'),
       dataIndex: 'status',
       key: 'status',
       width: 80,
       search: false,
-      render: (_, r) => (r.status === 0 ? '禁用' : '启用'),
+      render: (_, r) => (r.status === 0 ? t('ui.disabled') : t('ui.enabled')),
     },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       key: 'createTime',
       width: 160,
@@ -208,14 +211,14 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 968 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'tenancy.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
         ]}
       />
       <DrawerForm
-        title={drawType === 0 ? '添加租户' : '修改租户'}
+        title={drawType === 0 ? t('ui.add-tenant') : t('ui.edit-tenant')}
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
@@ -226,7 +229,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

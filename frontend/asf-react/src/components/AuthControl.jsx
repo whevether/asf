@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Dropdown, Button } from 'antd';
@@ -6,6 +7,7 @@ import {
 } from '@ant-design/icons';
 /* 批量控制权限按钮 */
 const AuthControl = (props) => {
+  const { t } = useTranslation();
     const IconFont = createFromIconfontCN({
         scriptUrl: [
             'https://at.alicdn.com/t/c/font_2384333_l1re7fqml8.js'
@@ -32,7 +34,7 @@ const AuthControl = (props) => {
                 });
                 return (<Dropdown name="action" menu={{ items }} arrow>
                     <a className="ant-dropdown-link" onClick={e => e.preventDefault()}>
-                        操作 <DownOutlined />
+                        {t('common.action')} <DownOutlined />
                     </a>
                 </Dropdown>);
             }else {

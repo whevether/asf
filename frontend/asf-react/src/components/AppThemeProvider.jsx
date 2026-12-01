@@ -28,6 +28,7 @@ export default function AppThemeProvider({ children }) {
 
   useEffect(() => {
     dayjs.locale(isEnglish ? 'en' : 'zh-cn');
+    document.documentElement.lang = isEnglish ? 'en' : 'zh-CN';
   }, [isEnglish]);
 
   const algorithm = theme === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;

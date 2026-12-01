@@ -7,9 +7,9 @@ import * as apiAuthAction from 'store/actions/authApi';
 import * as permissionAction from 'store/actions/permission';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import { Switch, notification, Modal, Descriptions, Tag } from 'antd';
+import { Switch, notification, Modal, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
-import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
+import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
 import { AuthControl } from 'components/index';
 import { findParentIds } from 'utils/help';
 
@@ -21,10 +21,10 @@ const Index = (props) => {
   const [initFromValue, setInitFromValue] = useState(null);
   const [permissionTree, setPermissionTree] = useState([]);
 
-  head('api列表');
+  head(t('ui.apis'));
 
   const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
-  const yesNoOptions = [{ label: '否', value: 0 }, { label: '是', value: 1 }];
+  const yesNoOptions = [{ label: t('ui.no'), value: 0 }, { label: t('ui.yes'), value: 1 }];
   const httpMethodOptions = [
     { label: 'get', value: 'get' },
     { label: 'post', value: 'post' },
@@ -69,97 +69,97 @@ const Index = (props) => {
       data.permissionId = data?.permissionId?.slice(-1)[0];
       data.httpMethods = data?.httpMethods?.join(',');
       await props?.apiAuthFunc?.createApi(data);
-      notification.success({ message: '添加成功', description: '添加api成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.api-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.permissionId = data?.permissionId?.[data?.permissionId?.length - 1];
       data.httpMethods = data?.httpMethods?.join(',');
       data.id = initFromValue.id;
       await props?.apiAuthFunc?.modifyApi(data);
-      notification.success({ message: '修改成功', description: '修改api成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.api-updated-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const formColumns = [
     ...(isSuperAdmin ? [{
-      title: '租户',
+      title: t('ui.tenant.field'),
       dataIndex: 'tenancyId',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择租户',
+        placeholder: t('ui.select-tenant'),
         allowClear: true,
         options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
-      formItemProps: { rules: [{ required: true, message: '租户不能为空' }] },
+      formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
     {
-      title: 'api所属权限',
+      title: t('ui.api-permission'),
       dataIndex: 'permissionId',
       valueType: 'cascader',
-      fieldProps: { placeholder: '请选择api所属权限', allowClear: true, changeOnSelect: true, options: permissionTree },
-      formItemProps: { rules: [{ required: true, message: 'api所属权限不能为空' }] },
+      fieldProps: { placeholder: t('ui.select-api-permission'), allowClear: true, changeOnSelect: true, options: permissionTree },
+      formItemProps: { rules: [{ required: true, message: t('ui.api-permission-is-required') }] },
     },
     {
-      title: 'api名称',
+      title: t('ui.api-name'),
       dataIndex: 'name',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入api名称', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: 'api名称不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的api名称或最多输入50个字符的api名称' }] },
+      fieldProps: { placeholder: t('ui.enter-api-name'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.api-name-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.api-name-length-2-to-50') }] },
     },
     {
-      title: 'api地址',
+      title: t('ui.api-path'),
       dataIndex: 'path',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入api地址', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: 'api地址不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入1个字符的api地址或最多输入50个字符的api地址' }] },
+      fieldProps: { placeholder: t('ui.enter-api-path'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.api-path-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.api-path-length-1-to-50') }] },
     },
     {
-      title: 'api状态',
+      title: t('ui.api-status'),
       dataIndex: 'status',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择api状态',
+        placeholder: t('ui.select-api-status'),
         allowClear: true,
-        options: [{ label: '禁用', value: 0 }, { label: '启用', value: 1 }],
+        options: [{ label: t('ui.disabled'), value: 0 }, { label: t('ui.enabled'), value: 1 }],
       },
     },
     {
-      title: '是否记录日志',
+      title: t('ui.log-requests'),
       dataIndex: 'isLogger',
       valueType: 'select',
-      fieldProps: { placeholder: '请选择是否记录日志', allowClear: true, options: yesNoOptions },
+      fieldProps: { placeholder: t('ui.select-log-requests'), allowClear: true, options: yesNoOptions },
     },
     {
-      title: '是否为系统权限',
+      title: t('ui.system-permission'),
       dataIndex: 'isSystem',
       valueType: 'select',
-      fieldProps: { placeholder: '请选择是否为系统权限', allowClear: true, options: yesNoOptions },
+      fieldProps: { placeholder: t('ui.select-system-permission'), allowClear: true, options: yesNoOptions },
     },
     {
-      title: 'api类型',
+      title: t('ui.api-type'),
       dataIndex: 'type',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择api类型',
+        placeholder: t('ui.select-api-type'),
         allowClear: true,
-        options: [{ label: '开放api', value: 1 }, { label: '授权api', value: 2 }],
+        options: [{ label: t('ui.open-api'), value: 1 }, { label: t('ui.authorized-api'), value: 2 }],
       },
-      formItemProps: { rules: [{ required: true, message: 'api类型不能为空' }] },
+      formItemProps: { rules: [{ required: true, message: t('ui.api-type-is-required') }] },
     },
     {
-      title: 'api请求方法',
+      title: t('ui.http-methods'),
       dataIndex: 'httpMethods',
       valueType: 'select',
-      fieldProps: { mode: 'multiple', placeholder: '请选择api请求方法', allowClear: true, options: httpMethodOptions },
-      formItemProps: { rules: [{ required: true, message: 'api请求方法不能为空' }] },
+      fieldProps: { mode: 'multiple', placeholder: t('ui.select-http-methods'), allowClear: true, options: httpMethodOptions },
+      formItemProps: { rules: [{ required: true, message: t('ui.http-methods-is-required') }] },
     },
     {
-      title: 'api说明',
+      title: t('ui.api-description'),
       dataIndex: 'description',
       valueType: 'textarea',
-      fieldProps: { placeholder: '请输入api说明' },
-      formItemProps: { rules: [{ type: 'string', min: 1, max: 500, message: '最少输入1个字符的api说明或最多输入500个字符的api说明' }] },
+      fieldProps: { placeholder: t('ui.enter-api-description') },
+      formItemProps: { rules: [{ type: 'string', min: 1, max: 500, message: t('ui.api-description-length-1-to-500') }] },
     },
   ];
 
@@ -169,51 +169,57 @@ const Index = (props) => {
     isAction: true,
     click: (data) => onOpenDarw(1, data)
   }, {
-    name: 'api详情',
+    name: t('ui.api-details'),
     permission: 'api.details',
     click: (data) => {
-      const mapType = { 1: '菜单目录', 2: '菜单条目', 3: '功能' };
+      const mapType = { 1: t('ui.menu-group'), 2: t('ui.menu-item'), 3: t('ui.function') };
       Modal.confirm({
         width: '100%',
         content: (
           <Fragment>
-            <Descriptions title="授权api详情" bordered style={{ marginBottom: '10px' }} column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}>
-              <Descriptions.Item label="api名称">{data?.name}</Descriptions.Item>
-              <Descriptions.Item label="请求方法"><Tag color="success">{data?.httpMethods}</Tag></Descriptions.Item>
-              <Descriptions.Item label="api状态">{data?.status === 0 ? <Tag color="red">禁用</Tag> : <Tag color="success">启用</Tag>}</Descriptions.Item>
-              <Descriptions.Item label="api类型">{data?.type === 1 ? '公共api' : '授权api'}</Descriptions.Item>
-              <Descriptions.Item label="是否为系统api">{data?.isSystem === 1 ? <Tag color="success">是</Tag> : <Tag color="red">否</Tag>}</Descriptions.Item>
-              <Descriptions.Item label="是否记录日志">{data?.isLogger === 1 ? <Tag color="success">是</Tag> : <Tag color="red">否</Tag>}</Descriptions.Item>
-              <Descriptions.Item label="api地址">{data?.path}</Descriptions.Item>
-              <Descriptions.Item label="api说明">{data?.description}</Descriptions.Item>
-              <Descriptions.Item label="创建时间">{timeToDate(data?.createTime, 'YYYY-MM-DD  HH:mm:ss')}</Descriptions.Item>
-            </Descriptions>
-            <Descriptions title="权限详情" bordered style={{ marginBottom: '10px' }} column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}>
-              <Descriptions.Item label="权限名称">{data?.permission?.name}</Descriptions.Item>
-              <Descriptions.Item label="权限类型">{mapType[data?.permission?.type]}</Descriptions.Item>
-              <Descriptions.Item label="排序">{data?.permission?.sort}</Descriptions.Item>
-              <Descriptions.Item label="是否为系统权限">{data?.permission?.isSystem === 1 ? <Tag color="success">是</Tag> : <Tag color="red">否</Tag>}</Descriptions.Item>
-              <Descriptions.Item label="权限code">{data?.permission?.code}</Descriptions.Item>
-              <Descriptions.Item label="是否启用">{data?.permission?.enable === 1 ? '启用' : <Tag color="red">禁用</Tag>}</Descriptions.Item>
-            </Descriptions>
+            <ProDescriptions
+              title={t('ui.authorized-api-details')} bordered style={{ marginBottom: '10px' }} column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
+              columns={[
+                { title: t('ui.api-name'), render: () => (data?.name) },
+                { title: t('ui.http-method'), render: () => (<Tag color="success">{data?.httpMethods}</Tag>) },
+                { title: t('ui.api-status'), render: () => (data?.status === 0 ? <Tag color="red">{t('ui.disabled')}</Tag> : <Tag color="success">{t('ui.enabled')}</Tag>) },
+                { title: t('ui.api-type'), render: () => (data?.type === 1 ? t('ui.public-api') : t('ui.authorized-api')) },
+                { title: t('ui.system-api'), render: () => (data?.isSystem === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
+                { title: t('ui.log-requests'), render: () => (data?.isLogger === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
+                { title: t('ui.api-path'), render: () => (data?.path) },
+                { title: t('ui.api-description'), render: () => (data?.description) },
+                { title: t('ui.created-at'), render: () => (timeToDate(data?.createTime, 'YYYY-MM-DD  HH:mm:ss')) },
+              ]}
+            />
+            <ProDescriptions
+              title={t('ui.permission-details')} bordered style={{ marginBottom: '10px' }} column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
+              columns={[
+                { title: t('ui.permission-name'), render: () => (data?.permission?.name) },
+                { title: t('ui.permission-type'), render: () => (mapType[data?.permission?.type]) },
+                { title: t('ui.sort-order'), render: () => (data?.permission?.sort) },
+                { title: t('ui.system-permission'), render: () => (data?.permission?.isSystem === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
+                { title: t('ui.permission-code'), render: () => (data?.permission?.code) },
+                { title: t('ui.enabled.field'), render: () => (data?.permission?.enable === 1 ? t('ui.enabled') : <Tag color="red">{t('ui.disabled')}</Tag>) },
+              ]}
+            />
           </Fragment>
         )
       });
     }
   }, {
-    name: '删除api',
+    name: t('ui.delete-api'),
     permission: 'api.delete.[0-9]{1,100}',
     click: (data) => {
       Modal.confirm({
-        title: '确人删除api!!!',
+        title: t('ui.delete-this-api'),
         icon: <ExclamationCircleOutlined />,
-        content: '删除api之后将无法恢复!!!',
-        okText: '确认',
-        cancelText: '取消',
+        content: t('ui.deleting-this-api-is-permanent'),
+        okText: t('ui.confirm'),
+        cancelText: t('ui.cancel'),
         onOk: () => {
           props?.apiAuthFunc?.deleteApi(data?.id)
             .then(() => {
-              notification.success({ message: '删除成功', description: '删除api成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.api-deleted-successfully') });
               actionRef.current?.reload();
             });
         }
@@ -224,7 +230,7 @@ const Index = (props) => {
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', fixed: 'left', width: 100, search: false },
     {
-      title: '所属租户',
+      title: t('ui.tenant'),
       dataIndex: 'tenancyId',
       width: 100,
       key: 'tenancyId',
@@ -234,25 +240,25 @@ const Index = (props) => {
         return <span>{d?.name}</span>;
       }
     },
-    { title: 'api名称', dataIndex: 'name', key: 'name', width: 100 },
-    { title: '请求方法', dataIndex: 'httpMethods', width: 70, key: 'httpMethods', search: false },
+    { title: t('ui.api-name'), dataIndex: 'name', key: 'name', width: 100 },
+    { title: t('ui.http-method'), dataIndex: 'httpMethods', width: 70, key: 'httpMethods', search: false },
     {
-      title: 'api状态',
+      title: t('ui.api-status'),
       dataIndex: 'status',
       width: 80,
       key: 'status',
       valueType: 'select',
-      valueEnum: { 0: { text: '禁用' }, 1: { text: '启用' } },
+      valueEnum: { 0: { text: t('ui.disabled') }, 1: { text: t('ui.enabled') } },
       render: (text, record) => {
-        const mapStatus = { 0: '禁用', 1: '启用' };
+        const mapStatus = { 0: t('ui.disabled'), 1: t('ui.enabled') };
         return props?.userInfo?.actions?.includes('api.modifystatus') ? (
           <Switch
             checked={Boolean(text)}
-            checkedChildren="启用"
-            unCheckedChildren="禁用"
+            checkedChildren={t('ui.enabled')}
+            unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
               props?.apiAuthFunc?.modifyStatus({ id: record?.id, status: Number(e) }).then(() => {
-                notification.success({ message: '修改成功', description: '修改api状态成功' });
+                notification.success({ message: t('ui.updated-successfully'), description: t('ui.api-status-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -261,35 +267,35 @@ const Index = (props) => {
       }
     },
     {
-      title: 'api类型',
+      title: t('ui.api-type'),
       dataIndex: 'type',
       width: 80,
       key: 'type',
       search: false,
-      render: (text) => ({ 1: '公共api', 2: '授权api' }[text])
+      render: (text) => ({ 1: t('ui.public-api'), 2: t('ui.authorized-api') }[text])
     },
     {
-      title: '是否为系统api',
+      title: t('ui.system-api'),
       dataIndex: 'isSystem',
       width: 60,
       key: 'isSystem',
       search: false,
-      render: (text) => ({ 0: '否', 1: '是' }[text])
+      render: (text) => ({ 0: t('ui.no'), 1: t('ui.yes') }[text])
     },
     {
-      title: '是否记录日志',
+      title: t('ui.log-requests'),
       dataIndex: 'isLogger',
       width: 60,
       key: 'isLogger',
       search: false,
-      render: (text) => ({ 0: '否', 1: '是' }[text])
+      render: (text) => ({ 0: t('ui.no'), 1: t('ui.yes') }[text])
     },
-    { title: 'api地址', dataIndex: 'path', key: 'path', width: 100 },
-    { title: 'api所属权限id', dataIndex: 'permissionId', key: 'permissionId', width: 100, hideInTable: true },
-    { title: '权限id', dataIndex: 'permissionId', key: 'permissionIdShow', width: 100, search: false },
-    { title: '说明', dataIndex: 'description', width: 150, key: 'description', search: false },
+    { title: t('ui.api-path'), dataIndex: 'path', key: 'path', width: 100 },
+    { title: t('ui.api-permission-id'), dataIndex: 'permissionId', key: 'permissionId', width: 100, hideInTable: true },
+    { title: t('ui.permission-id.field'), dataIndex: 'permissionId', key: 'permissionIdShow', width: 100, search: false },
+    { title: t('ui.description'), dataIndex: 'description', width: 150, key: 'description', search: false },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       key: 'createTime',
       width: 100,
@@ -306,7 +312,7 @@ const Index = (props) => {
     }
   ];
 
-  const mapTitle = { 0: '添加api', 1: '修改api' };
+  const mapTitle = { 0: t('ui.add-api'), 1: t('ui.edit-api') };
 
   return (
     <div>
@@ -320,7 +326,7 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 1200 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl
@@ -343,7 +349,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

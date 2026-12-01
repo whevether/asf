@@ -58,7 +58,7 @@ export function useMultiTab(menuDataFlat, t) {
       const routePath = path.split('?')[0];
       const exact = menuDataFlat.find((item) => item.path === routePath);
       if (exact) return exact.name;
-      if (routePath === '/') return t('common.home', { defaultValue: '首页' });
+      if (routePath === '/') return t('common.home');
       const parent = menuDataFlat
         .filter((item) => routePath.startsWith(item.path + '/'))
         .sort((a, b) => b.path.length - a.path.length)[0];

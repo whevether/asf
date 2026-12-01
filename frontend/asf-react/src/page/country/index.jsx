@@ -19,7 +19,7 @@ const Index = (props) => {
   const [drawType, setDrawType] = useState(0);
   const [initFromValue, setInitFromValue] = useState(null);
 
-  head('国家列表');
+  head(t('ui.countries'));
 
   const onOpenDarw = (type) => {
     setDrawType(type);
@@ -44,39 +44,39 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await props?.countryFunc?.createCountry(data);
-      notification.success({ message: '添加成功', description: '添加国家成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.country-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await props?.countryFunc?.modifyCountry(data);
-      notification.success({ message: '修改成功', description: '修改国家成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.country-updated-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const formColumns = [
     {
-      title: '国家名称',
+      title: t('ui.country-name.field'),
       dataIndex: 'name',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入国家名称', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '国家名称不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的国家名称或最多输入50个字符的国家名称' }] },
+      fieldProps: { placeholder: t('ui.enter-country-name'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.country-name-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.country-name-length-2-to-50') }] },
     },
     {
-      title: '国家code',
+      title: t('ui.country-code'),
       dataIndex: 'languageCode',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入国家code', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '国家code不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的国家code或最多输入50个字符的国家code' }] },
+      fieldProps: { placeholder: t('ui.enter-country-code'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.country-code-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.country-code-length-2-to-50') }] },
     },
     {
-      title: '国家状态',
+      title: t('ui.country-status'),
       dataIndex: 'status',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择国家状态',
+        placeholder: t('ui.select-country-status'),
         allowClear: true,
-        options: [{ label: '禁用', value: 0 }, { label: '启用', value: 1 }],
+        options: [{ label: t('ui.disabled'), value: 0 }, { label: t('ui.enabled'), value: 1 }],
       },
     },
   ];
@@ -93,19 +93,19 @@ const Index = (props) => {
       click: (record) => openDetails(record.id, 1),
     },
     {
-      name: '删除国家',
+      name: t('ui.delete-country'),
       isAction: true,
       permission: 'country.delete.[0-9]{1,100}',
       click: (data) => {
         Modal.confirm({
-          title: '确认删除国家',
+          title: t('ui.delete-country.field'),
           icon: <ExclamationCircleOutlined />,
-          content: '删除国家之后将无法恢复',
-          okText: '确认',
-          cancelText: '取消',
+          content: t('ui.deleting-this-country-is-permanent'),
+          okText: t('ui.confirm'),
+          cancelText: t('ui.cancel'),
           onOk: () => {
             props?.countryFunc?.deleteCountry(data.id).then(() => {
-              notification.success({ message: '删除成功', description: '删除国家成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.country-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -115,22 +115,22 @@ const Index = (props) => {
   ];
 
   const columns = [
-    { title: '国家code', dataIndex: 'languageCode', key: 'languageCode', width: 100, search: false },
-    { title: '国家名', dataIndex: 'name', key: 'name', width: 100 },
+    { title: t('ui.country-code'), dataIndex: 'languageCode', key: 'languageCode', width: 100, search: false },
+    { title: t('ui.country-name'), dataIndex: 'name', key: 'name', width: 100 },
     {
-      title: '国家状态',
+      title: t('ui.country-status'),
       dataIndex: 'status',
       key: 'status',
       width: 100,
       search: false,
       render: (_, r) => {
-        const statusMap = { 0: '禁用', 1: '启用' };
+        const statusMap = { 0: t('ui.disabled'), 1: t('ui.enabled') };
         const colorMap = { 0: 'error', 1: 'success' };
         return <Tag color={colorMap[r.status]}>{statusMap[r.status]}</Tag>;
       },
     },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       width: 160,
       key: 'createTime',
@@ -138,7 +138,7 @@ const Index = (props) => {
       render: (_, r) => timeToDate(r.createTime, 'YYYY-MM-DD HH:mm:ss'),
     },
     {
-      title: '修改时间',
+      title: t('ui.updated-at'),
       dataIndex: 'updateTime',
       width: 160,
       key: 'updateTime',
@@ -167,7 +167,7 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 1200 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl
@@ -179,7 +179,7 @@ const Index = (props) => {
         ]}
       />
       <DrawerForm
-        title={drawType === 2 ? t('country.details') : drawType === 0 ? '添加国家' : '修改国家'}
+        title={drawType === 2 ? t('country.details') : drawType === 0 ? t('ui.add-country') : t('ui.edit-country')}
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
@@ -191,7 +191,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={drawType === 2 ? false : { searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={drawType === 2 ? false : { searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm
           layoutType="Embed"

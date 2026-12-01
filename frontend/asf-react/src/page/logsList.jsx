@@ -16,16 +16,16 @@ const LogsList = (props) => {
   const actionRef = useRef();
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
-  head('审计日志');
+  head(t('ui.audit-logs'));
 
   const list = [
     {
-      name: '删除日志',
+      name: t('ui.delete-log'),
       isAction: true,
       permission: 'audio.deletelog',
       click: (data) => {
         props?.audioFunc?.deleteAudio({ ids: [data.key] }).then(() => {
-          notification.success({ message: '删除成功', description: '删除日志成功' });
+          notification.success({ message: t('ui.deleted-successfully'), description: t('ui.log-deleted-successfully') });
           actionRef.current?.reload();
         });
       },
@@ -33,22 +33,22 @@ const LogsList = (props) => {
   ];
 
   const columns = [
-    { title: '日志ID', dataIndex: 'id', key: 'id', width: 80, search: false },
+    { title: t('ui.log-id'), dataIndex: 'id', key: 'id', width: 80, search: false },
     {
-      title: '日志类型',
+      title: t('ui.log-type'),
       dataIndex: 'logType',
       key: 'logType',
       width: 100,
       valueType: 'select',
-      valueEnum: { 1: { text: '登录日志' }, 2: { text: '操作日志' }, 3: { text: '错误日志' } },
-      fieldProps: { placeholder: '请选择日志类型' },
+      valueEnum: { 1: { text: t('ui.login-logs') }, 2: { text: t('ui.activity-logs') }, 3: { text: t('ui.error-logs') } },
+      fieldProps: { placeholder: t('ui.select-log-type') },
     },
-    { title: '账户名', dataIndex: 'account_name', key: 'account_name', width: 100 },
+    { title: t('account.username'), dataIndex: 'account_name', key: 'account_name', width: 100 },
     { title: 'ip', dataIndex: 'clientIp', key: 'clientIp', width: 120, search: false },
-    { title: 'ip地址', dataIndex: 'clientLocation', key: 'clientLocation', width: 120, search: false },
-    { title: '请求地址', dataIndex: 'apiAddress', key: 'apiAddress', width: 150, search: false },
+    { title: t('ui.ip-address'), dataIndex: 'clientLocation', key: 'clientLocation', width: 120, search: false },
+    { title: t('ui.request-url'), dataIndex: 'apiAddress', key: 'apiAddress', width: 150, search: false },
     {
-      title: '请求数据',
+      title: t('ui.request-data'),
       dataIndex: 'apiRequest',
       key: 'apiRequest',
       width: 150,
@@ -56,17 +56,17 @@ const LogsList = (props) => {
       render: (_, r) => (r.apiRequest ? <pre style={{ margin: 0, overflow: 'auto', maxHeight: 80 }}>{r.apiRequest}</pre> : '-'),
     },
     {
-      title: '响应数据',
+      title: t('ui.response-data'),
       dataIndex: 'apiResponse',
       key: 'apiResponse',
       width: 150,
       search: false,
       render: (_, r) => (r.apiResponse ? <pre style={{ margin: 0, overflow: 'auto', maxHeight: 80 }}>{r.apiResponse}</pre> : '-'),
     },
-    { title: '说明', dataIndex: 'remark', width: 100, key: 'remark', search: false },
-    { title: '日志主题', dataIndex: 'subject', width: 100, key: 'subject', search: false },
+    { title: t('ui.description'), dataIndex: 'remark', width: 100, key: 'remark', search: false },
+    { title: t('ui.log-subject'), dataIndex: 'subject', width: 100, key: 'subject', search: false },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'addTime',
       key: 'addTime',
       width: 160,
@@ -102,7 +102,7 @@ const LogsList = (props) => {
         request={request}
         columns={columns}
         scroll={{ x: 1400 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         rowSelection={rowSelection}
         tableAlertRender={false}
@@ -111,19 +111,19 @@ const LogsList = (props) => {
             key="batch"
             userInfo={props?.userInfo}
             list={[{
-              name: '批量删除',
+              name: t('ui.bulk-delete'),
               permission: 'audio.deletelog',
               rest: { disabled: selectedRowKeys?.length === 0 },
               type: 'primary',
               icon: <CloudSyncOutlined />,
               click: () => {
                 if (selectedRowKeys?.length === 0) {
-                  notification.error({ message: '请先选择要删除的日志' });
+                  notification.error({ message: t('ui.select-logs-to-delete') });
                   return;
                 }
                 props?.audioFunc?.deleteAudio({ ids: selectedRowKeys }).then(() => {
                   setSelectedRowKeys([]);
-                  notification.success({ message: '删除成功', description: '删除日志成功' });
+                  notification.success({ message: t('ui.deleted-successfully'), description: t('ui.log-deleted-successfully') });
                   actionRef.current?.reload();
                 });
               },

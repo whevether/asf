@@ -6,8 +6,8 @@ import PropTypes from 'prop-types';
 import * as postAction from 'store/actions/post';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
-import { Descriptions, Modal, notification, Tag } from 'antd';
+import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
+import { Modal, notification, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 
@@ -18,7 +18,7 @@ const Index = (props) => {
   const [drawType, setDrawType] = useState(0);
   const [initFromValue, setInitFromValue] = useState(null);
 
-  head('岗位列表');
+  head(t('ui.positions'));
 
   const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
 
@@ -32,75 +32,78 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await props?.postFunc?.createPost(data);
-      notification.success({ message: '添加成功', description: '添加岗位成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.position-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await props?.postFunc?.modifyPost(data);
-      notification.success({ message: '修改成功', description: '修改岗位成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.position-updated-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const formColumns = [
     ...(isSuperAdmin ? [{
-      title: '租户',
+      title: t('ui.tenant.field'),
       dataIndex: 'tenancyId',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择租户',
+        placeholder: t('ui.select-tenant'),
         allowClear: true,
         options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
-      formItemProps: { rules: [{ required: true, message: '租户不能为空' }] },
+      formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
     {
-      title: '岗位名称',
+      title: t('ui.position-name.field'),
       dataIndex: 'name',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入岗位名称', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '岗位名称不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的岗位名称或最多输入50个字符的岗位名称' }] },
+      fieldProps: { placeholder: t('ui.enter-position-name'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.position-name-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.position-name-length-2-to-50') }] },
     },
     {
-      title: '排序',
+      title: t('ui.sort-order'),
       dataIndex: 'sort',
       valueType: 'digit',
-      fieldProps: { placeholder: '请输入租户排序', stringMode: true, style: { width: '100%' } },
+      fieldProps: { placeholder: t('ui.enter-tenant-sort-order'), stringMode: true, style: { width: '100%' } },
     },
     {
-      title: '岗位状态',
+      title: t('ui.position-status'),
       dataIndex: 'enable',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择岗位状态',
+        placeholder: t('ui.select-position-status'),
         allowClear: true,
-        options: [{ label: '禁用', value: 0 }, { label: '启用', value: 1 }],
+        options: [{ label: t('ui.disabled'), value: 0 }, { label: t('ui.enabled'), value: 1 }],
       },
     },
     {
-      title: '岗位说明',
+      title: t('ui.position-description'),
       dataIndex: 'description',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入岗位说明', allowClear: true },
-      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: '最少输入2个字符的岗位说明或最多输入50个字符的岗位说明' }] },
+      fieldProps: { placeholder: t('ui.enter-position-description'), allowClear: true },
+      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: t('ui.position-description-length-2-to-50') }] },
     },
   ];
 
   const list = [
     {
-      name: '岗位详情',
+      name: t('ui.position-details'),
       permission: 'post.details',
       click: (data) => {
         Modal.info({
           width: '80%',
           content: (
-            <Descriptions title="岗位详情" bordered column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}>
-              <Descriptions.Item label="岗位名称">{data?.name}</Descriptions.Item>
-              <Descriptions.Item label="排序">{data?.sort}</Descriptions.Item>
-              <Descriptions.Item label="是否启用">{data?.enable === 0 ? <Tag color="red">禁用</Tag> : <Tag color="success">启用</Tag>}</Descriptions.Item>
-              <Descriptions.Item label="岗位说明">{data?.description}</Descriptions.Item>
-              <Descriptions.Item label="创建时间">{timeToDate(data?.createTime, 'YYYY-MM-DD HH:mm:ss')}</Descriptions.Item>
-            </Descriptions>
+            <ProDescriptions
+              title={t('ui.position-details')} bordered column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
+              columns={[
+                { title: t('ui.position-name.field'), render: () => (data?.name) },
+                { title: t('ui.sort-order'), render: () => (data?.sort) },
+                { title: t('ui.enabled.field'), render: () => (data?.enable === 0 ? <Tag color="red">{t('ui.disabled')}</Tag> : <Tag color="success">{t('ui.enabled')}</Tag>) },
+                { title: t('ui.position-description'), render: () => (data?.description) },
+                { title: t('ui.created-at'), render: () => (timeToDate(data?.createTime, 'YYYY-MM-DD HH:mm:ss')) },
+              ]}
+            />
           ),
         });
       },
@@ -114,19 +117,19 @@ const Index = (props) => {
       },
     },
     {
-      name: '删除岗位',
+      name: t('ui.delete-position'),
       isAction: true,
       permission: 'post.delete.[0-9]{1,100}',
       click: (data) => {
         Modal.confirm({
-          title: '确认删除岗位',
+          title: t('ui.delete-position.field'),
           icon: <ExclamationCircleOutlined />,
-          content: '删除岗位之后将无法恢复',
-          okText: '确认',
-          cancelText: '取消',
+          content: t('ui.deleting-this-position-is-permanent'),
+          okText: t('ui.confirm'),
+          cancelText: t('ui.cancel'),
           onOk: () => {
             props?.postFunc?.deletePost(data.id).then(() => {
-              notification.success({ message: '删除成功', description: '删除岗位成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.position-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -138,26 +141,26 @@ const Index = (props) => {
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', width: 80, search: false },
     {
-      title: '所属租户',
+      title: t('ui.tenant'),
       dataIndex: 'tenancyId',
       width: 100,
       key: 'tenancyId',
       search: false,
       render: (_, r) => props?.tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
     },
-    { title: '岗位名', dataIndex: 'name', key: 'name', width: 120 },
-    { title: '排序', dataIndex: 'sort', key: 'sort', width: 80, search: false },
-    { title: '岗位说明', dataIndex: 'description', key: 'description', width: 150, search: false },
+    { title: t('ui.position-name'), dataIndex: 'name', key: 'name', width: 120 },
+    { title: t('ui.sort-order'), dataIndex: 'sort', key: 'sort', width: 80, search: false },
+    { title: t('ui.position-description'), dataIndex: 'description', key: 'description', width: 150, search: false },
     {
-      title: '状态',
+      title: t('ui.status'),
       dataIndex: 'enable',
       key: 'enable',
       width: 80,
       search: false,
-      render: (_, r) => (r.enable === 0 ? <Tag color="red">禁用</Tag> : <Tag color="success">启用</Tag>),
+      render: (_, r) => (r.enable === 0 ? <Tag color="red">{t('ui.disabled')}</Tag> : <Tag color="success">{t('ui.enabled')}</Tag>),
     },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       key: 'createTime',
       width: 160,
@@ -186,14 +189,14 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 968 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'post.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
         ]}
       />
       <DrawerForm
-        title={drawType === 0 ? '添加岗位' : '修改岗位'}
+        title={drawType === 0 ? t('ui.add-position') : t('ui.edit-position')}
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
@@ -204,7 +207,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

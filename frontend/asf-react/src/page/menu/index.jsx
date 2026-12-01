@@ -8,9 +8,9 @@ import * as permissionAction from 'store/actions/permission';
 import * as translateAction from 'store/actions/translate';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import { Switch, notification, Modal, Descriptions, Tag } from 'antd';
+import { Switch, notification, Modal, Tag } from 'antd';
 import { createFromIconfontCN, ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
-import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
+import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
 import { AuthControl } from 'components/index';
 import { findParentIds } from 'utils/help';
 
@@ -27,10 +27,10 @@ const Index = (props) => {
   const [permissionTree, setPermissionTree] = useState([]);
   const [translateOptions, setTranslateOptions] = useState([]);
 
-  head('菜单列表');
+  head(t('ui.menus'));
 
   const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
-  const yesNoOptions = [{ label: '否', value: 0 }, { label: '是', value: 1 }];
+  const yesNoOptions = [{ label: t('ui.no'), value: 0 }, { label: t('ui.yes'), value: 1 }];
 
   const onOpenDarw = (type, data) => {
     if (type === 0 || type === 1) {
@@ -74,102 +74,102 @@ const Index = (props) => {
     if (drawType === 0) {
       data.permissionId = data?.permissionId?.slice(-1)[0];
       await props?.menuFunc?.createMenu(data);
-      notification.success({ message: '添加成功', description: '添加菜单成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.menu-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.permissionId = data?.permissionId?.[data?.permissionId?.length - 1];
       data.id = initFromValue.id;
       await props?.menuFunc?.modifyMenu(data);
-      notification.success({ message: '修改成功', description: '修改菜单成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.menu-updated-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const formColumns = [
     ...(isSuperAdmin ? [{
-      title: '租户',
+      title: t('ui.tenant.field'),
       dataIndex: 'tenancyId',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择租户',
+        placeholder: t('ui.select-tenant'),
         allowClear: true,
         options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
       },
-      formItemProps: { rules: [{ required: true, message: '租户不能为空' }] },
+      formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
     }] : []),
     {
-      title: '菜单所属权限',
+      title: t('ui.menu-permission'),
       dataIndex: 'permissionId',
       valueType: 'cascader',
-      fieldProps: { placeholder: '请选择菜单所属权限', allowClear: true, changeOnSelect: true, options: permissionTree },
-      formItemProps: { rules: [{ required: true, message: '菜单所属权限不能为空' }] },
+      fieldProps: { placeholder: t('ui.select-menu-permission'), allowClear: true, changeOnSelect: true, options: permissionTree },
+      formItemProps: { rules: [{ required: true, message: t('ui.menu-permission-is-required') }] },
     },
     {
-      title: '菜单标题',
+      title: t('ui.menu-title'),
       dataIndex: 'title',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入菜单标题', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '菜单标题不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的菜单名或最多输入50个字符的菜单标题' }] },
+      fieldProps: { placeholder: t('ui.enter-menu-title'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.menu-title-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.menu-title-length-2-to-50') }] },
     },
     {
-      title: '菜单地址',
+      title: t('ui.menu-url'),
       dataIndex: 'menuUrl',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入菜单地址', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '菜单地址不能为空' }, { type: 'string', min: 1, max: 50, message: '最少输入1个字符的菜单地址或最多输入50个字符的菜单地址' }] },
+      fieldProps: { placeholder: t('ui.enter-menu-url'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.menu-url-is-required') }, { type: 'string', min: 1, max: 50, message: t('ui.menu-url-length-1-to-50') }] },
     },
     {
-      title: '菜单图标',
+      title: t('ui.menu-icon'),
       dataIndex: 'icon',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入菜单图标', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '菜单图标不能为空' }, { type: 'string', min: 1, max: 50, message: '最少输入1个字符的菜单图标或最多输入50个字符的菜单图标' }] },
+      fieldProps: { placeholder: t('ui.enter-menu-icon'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.menu-icon-is-required') }, { type: 'string', min: 1, max: 50, message: t('ui.menu-icon-length-1-to-50') }] },
     },
     {
-      title: '菜单多语言',
+      title: t('ui.menu-translation-key'),
       dataIndex: 'translate',
       valueType: 'select',
-      fieldProps: { placeholder: '请选择多语言', allowClear: true, options: translateOptions },
+      fieldProps: { placeholder: t('ui.select-translation'), allowClear: true, options: translateOptions },
     },
     {
-      title: '菜单副标题',
+      title: t('ui.menu-subtitle'),
       dataIndex: 'subtitle',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入菜单副标题', allowClear: true },
-      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: '最少输入1个字符的菜单副标题或最多输入50个字符的菜单副标题' }] },
+      fieldProps: { placeholder: t('ui.enter-menu-subtitle'), allowClear: true },
+      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: t('ui.menu-subtitle-length-1-to-50') }] },
     },
     {
-      title: '菜单外部链接',
+      title: t('ui.external-url'),
       dataIndex: 'externalLink',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入菜单外部链接', allowClear: true },
-      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: '最少输入1个字符的菜单外部链接或最多输入50个字符的菜单外部链接' }] },
+      fieldProps: { placeholder: t('ui.enter-external-url'), allowClear: true },
+      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: t('ui.external-url-length-1-to-50') }] },
     },
     {
-      title: '菜单重定向地址',
+      title: t('ui.menu-redirect-url'),
       dataIndex: 'menuRedirect',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入菜单重定向地址', allowClear: true },
-      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: '最少输入1个字符的菜单重定向地址或最多输入50个字符的菜单重定向地址' }] },
+      fieldProps: { placeholder: t('ui.enter-menu-redirect-url'), allowClear: true },
+      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: t('ui.menu-redirect-url-length-1-to-50') }] },
     },
     {
-      title: '菜单说明',
+      title: t('ui.menu-description'),
       dataIndex: 'description',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入菜单说明', allowClear: true },
-      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: '最少输入1个字符的菜单说明或最多输入50个字符的菜单说明' }] },
+      fieldProps: { placeholder: t('ui.enter-menu-description'), allowClear: true },
+      formItemProps: { rules: [{ type: 'string', min: 2, max: 50, message: t('ui.menu-description-length-1-to-50') }] },
     },
     {
-      title: '是否隐藏菜单',
+      title: t('ui.hide-menu'),
       dataIndex: 'menuHidden',
       valueType: 'select',
-      fieldProps: { placeholder: '请选择是否隐藏菜单', allowClear: true, options: yesNoOptions },
+      fieldProps: { placeholder: t('ui.select-hide-menu'), allowClear: true, options: yesNoOptions },
     },
     {
-      title: '是否为系统菜单',
+      title: t('ui.system-menu'),
       dataIndex: 'isSystem',
       valueType: 'select',
-      fieldProps: { placeholder: '请选择是否为系统菜单', allowClear: true, options: yesNoOptions },
+      fieldProps: { placeholder: t('ui.select-system-menu'), allowClear: true, options: yesNoOptions },
     },
   ];
 
@@ -179,50 +179,56 @@ const Index = (props) => {
     isAction: true,
     click: (data) => onOpenDarw(1, data)
   }, {
-    name: '菜单详情',
+    name: t('ui.menu-details'),
     permission: 'menu.details',
     click: (data) => {
-      const mapType = { 1: '菜单目录', 2: '菜单条目', 3: '功能' };
+      const mapType = { 1: t('ui.menu-group'), 2: t('ui.menu-item'), 3: t('ui.function') };
       Modal.confirm({
-        title: '菜单详情',
+        title: t('ui.menu-details'),
         width: '100%',
         content: (
           <Fragment>
-            <Descriptions title="菜单详情" bordered style={{ marginBottom: '10px' }} column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}>
-              <Descriptions.Item label="菜单标题">{data?.title}</Descriptions.Item>
-              <Descriptions.Item label="菜单副标题">{data?.subtitle}</Descriptions.Item>
-              <Descriptions.Item label="菜单地址">{data?.menuUrl}</Descriptions.Item>
-              <Descriptions.Item label="是否为系统菜单">{data?.isSystem === 1 ? <Tag color="success">是</Tag> : <Tag color="red">否</Tag>}</Descriptions.Item>
-              <Descriptions.Item label="是否隐藏菜单">{data?.menuHidden === 1 ? <Tag title="隐藏" color="red" /> : <Tag color="success">不隐藏</Tag>}</Descriptions.Item>
-              <Descriptions.Item label="菜单图标">{data?.icon}</Descriptions.Item>
-              <Descriptions.Item label="菜单说明">{data?.description}</Descriptions.Item>
-            </Descriptions>
-            <Descriptions title="权限详情" bordered style={{ marginBottom: '10px' }} column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}>
-              <Descriptions.Item label="权限名称">{data?.permission?.name}</Descriptions.Item>
-              <Descriptions.Item label="权限类型">{mapType[data?.permission?.type]}</Descriptions.Item>
-              <Descriptions.Item label="排序">{data?.permission?.sort}</Descriptions.Item>
-              <Descriptions.Item label="是否为系统权限">{data?.permission?.isSystem === 1 ? <Tag color="success">是</Tag> : <Tag color="red">否</Tag>}</Descriptions.Item>
-              <Descriptions.Item label="权限code">{data?.permission?.code}</Descriptions.Item>
-              <Descriptions.Item label="是否启用">{data?.permission?.enable === 1 ? '启用' : <Tag color="red">禁用</Tag>}</Descriptions.Item>
-            </Descriptions>
+            <ProDescriptions
+              title={t('ui.menu-details')} bordered style={{ marginBottom: '10px' }} column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
+              columns={[
+                { title: t('ui.menu-title'), render: () => (data?.title) },
+                { title: t('ui.menu-subtitle'), render: () => (data?.subtitle) },
+                { title: t('ui.menu-url'), render: () => (data?.menuUrl) },
+                { title: t('ui.system-menu'), render: () => (data?.isSystem === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
+                { title: t('ui.hide-menu'), render: () => (data?.menuHidden === 1 ? <Tag title={t('ui.hidden')} color="red" /> : <Tag color="success">{t('ui.visible')}</Tag>) },
+                { title: t('ui.menu-icon'), render: () => (data?.icon) },
+                { title: t('ui.menu-description'), render: () => (data?.description) },
+              ]}
+            />
+            <ProDescriptions
+              title={t('ui.permission-details')} bordered style={{ marginBottom: '10px' }} column={{ xxl: 4, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }}
+              columns={[
+                { title: t('ui.permission-name'), render: () => (data?.permission?.name) },
+                { title: t('ui.permission-type'), render: () => (mapType[data?.permission?.type]) },
+                { title: t('ui.sort-order'), render: () => (data?.permission?.sort) },
+                { title: t('ui.system-permission'), render: () => (data?.permission?.isSystem === 1 ? <Tag color="success">{t('ui.yes')}</Tag> : <Tag color="red">{t('ui.no')}</Tag>) },
+                { title: t('ui.permission-code'), render: () => (data?.permission?.code) },
+                { title: t('ui.enabled.field'), render: () => (data?.permission?.enable === 1 ? t('ui.enabled') : <Tag color="red">{t('ui.disabled')}</Tag>) },
+              ]}
+            />
           </Fragment>
         )
       });
     }
   }, {
-    name: '删除菜单',
+    name: t('ui.delete-menu'),
     permission: 'menu.delete.[0-9]{1,100}',
     click: (data) => {
       Modal.confirm({
-        title: '确人删除菜单!!!',
+        title: t('ui.delete-this-menu'),
         icon: <ExclamationCircleOutlined />,
-        content: '删除菜单之后将无法恢复!!!',
-        okText: '确认',
-        cancelText: '取消',
+        content: t('ui.deleting-this-menu-is-permanent'),
+        okText: t('ui.confirm'),
+        cancelText: t('ui.cancel'),
         onOk: () => {
           props?.menuFunc?.deleteMenu(data?.id)
             .then(() => {
-              notification.success({ message: '删除成功', description: '删除菜单成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.menu-deleted-successfully') });
               actionRef.current?.reload();
             });
         }
@@ -231,9 +237,9 @@ const Index = (props) => {
   }];
 
   const columns = [
-    { title: '菜单ID', dataIndex: 'id', key: 'id', fixed: 'left', width: 100, search: false },
+    { title: t('ui.menu-id'), dataIndex: 'id', key: 'id', fixed: 'left', width: 100, search: false },
     {
-      title: '所属租户',
+      title: t('ui.tenant'),
       dataIndex: 'tenancyId',
       width: 100,
       key: 'tenancyId',
@@ -243,38 +249,38 @@ const Index = (props) => {
         return <span>{d?.name}</span>;
       }
     },
-    { title: '菜单标题', dataIndex: 'title', key: 'title', width: 100 },
-    { title: '菜单副标题', dataIndex: 'subtitle', key: 'subtitle', width: 100, search: false },
-    { title: '菜单所属权限id', dataIndex: 'permissionId', key: 'permissionId', width: 120, hideInTable: true },
-    { title: '菜单地址', dataIndex: 'menuUrl', key: 'menuUrl', width: 150 },
-    { title: '菜单外部链接', dataIndex: 'externalLink', key: 'externalLink', width: 150, search: false },
-    { title: '菜单重定向地址', dataIndex: 'menuRedirect', key: 'menuRedirect', width: 150, search: false },
+    { title: t('ui.menu-title'), dataIndex: 'title', key: 'title', width: 100 },
+    { title: t('ui.menu-subtitle'), dataIndex: 'subtitle', key: 'subtitle', width: 100, search: false },
+    { title: t('ui.menu-permission-id'), dataIndex: 'permissionId', key: 'permissionId', width: 120, hideInTable: true },
+    { title: t('ui.menu-url'), dataIndex: 'menuUrl', key: 'menuUrl', width: 150 },
+    { title: t('ui.external-url'), dataIndex: 'externalLink', key: 'externalLink', width: 150, search: false },
+    { title: t('ui.menu-redirect-url'), dataIndex: 'menuRedirect', key: 'menuRedirect', width: 150, search: false },
     {
-      title: '菜单图标',
+      title: t('ui.menu-icon'),
       dataIndex: 'icon',
       width: 100,
       key: 'icon',
       search: false,
       render: (text) => text ? <IconFont type={text} /> : null
     },
-    { title: '权限id', dataIndex: 'permissionId', key: 'permissionId', width: 100 },
-    { title: '说明', dataIndex: 'description', width: 150, key: 'description', search: false },
+    { title: t('ui.permission-id.field'), dataIndex: 'permissionId', key: 'permissionId', width: 100 },
+    { title: t('ui.description'), dataIndex: 'description', width: 150, key: 'description', search: false },
     {
-      title: '是否隐藏菜单',
+      title: t('ui.hide-menu'),
       dataIndex: 'menuHidden',
       key: 'menuHidden',
       width: 80,
       search: false,
       render: (text, record) => {
-        let statusMap = { 0: '显示', 1: '隐藏' };
+        let statusMap = { 0: t('ui.visible.field'), 1: t('ui.hidden') };
         return props?.userInfo?.actions?.includes('menu.modifyhidden') ? (
           <Switch
             checked={Boolean(text)}
-            checkedChildren="隐藏"
-            unCheckedChildren="显示"
+            checkedChildren={t('ui.hidden')}
+            unCheckedChildren={t('ui.visible.field')}
             onChange={(e) => {
               props?.menuFunc?.modifyHidden({ id: record?.id, status: Number(e) }).then(() => {
-                notification.success({ message: '修改成功', description: '修改菜单显示状态成功' });
+                notification.success({ message: t('ui.updated-successfully'), description: t('ui.menu-visibility-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -282,9 +288,9 @@ const Index = (props) => {
         ) : statusMap[text];
       }
     },
-    { title: '多语言', dataIndex: 'translate', width: 100, key: 'translate', search: false },
+    { title: t('ui.translations'), dataIndex: 'translate', width: 100, key: 'translate', search: false },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       key: 'createTime',
       width: 100,
@@ -301,7 +307,7 @@ const Index = (props) => {
     }
   ];
 
-  const mapTitle = { 0: '添加菜单', 1: '修改菜单' };
+  const mapTitle = { 0: t('ui.add-menu'), 1: t('ui.edit-menu') };
 
   return (
     <div>
@@ -315,7 +321,7 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 1400 }}
-        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 20, pageSizeOptions: ['10', '20', '50', '100'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl
@@ -338,7 +344,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

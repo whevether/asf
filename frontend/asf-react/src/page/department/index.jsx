@@ -23,13 +23,13 @@ const Index = (props) => {
   const [departmentTree, setDepartmentTree] = useState([]);
   const [roleOptions, setRoleOptions] = useState([]);
 
-  head('部门列表');
+  head(t('ui.departments'));
 
   const isSuperAdmin = props?.userInfo?.roleName?.indexOf('superadmin') > -1 && props?.userInfo?.tenancyId === '1';
 
   const withTopDepartment = (list) => {
     const deps = [...(list || [])];
-    if (!deps.some((item) => item.value === 0)) deps.unshift({ label: '顶级部门', value: '0', children: [] });
+    if (!deps.some((item) => item.value === 0)) deps.unshift({ label: t('ui.top-level-department'), value: '0', children: [] });
     return deps;
   };
 
@@ -60,80 +60,80 @@ const Index = (props) => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await props?.departmentFunc?.createDepartment(data);
-      notification.success({ message: '添加成功', description: '添加部门成功' });
+      notification.success({ message: t('ui.added-successfully'), description: t('ui.department-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await props?.departmentFunc?.modifyDepartment(data);
-      notification.success({ message: '修改成功', description: '修改部门成功' });
+      notification.success({ message: t('ui.updated-successfully'), description: t('ui.department-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 2) {
       data.id = initFromValue.id;
       await props?.departmentFunc?.assignRole(data);
-      notification.success({ message: '分配成功', description: '分配部门角色成功' });
+      notification.success({ message: t('ui.assigned-successfully'), description: t('ui.department-roles-assigned-successfully') });
       actionRef.current?.reload();
     }
   };
 
   const tenancyColumn = {
-    title: '租户',
+    title: t('ui.tenant.field'),
     dataIndex: 'tenancyId',
     valueType: 'select',
     fieldProps: {
-      placeholder: '请选择租户',
+      placeholder: t('ui.select-tenant'),
       allowClear: true,
       options: (props?.tenancyList || []).map((item) => ({ label: item.name, value: item.id })),
     },
-    formItemProps: { rules: [{ required: true, message: '租户不能为空' }] },
+    formItemProps: { rules: [{ required: true, message: t('ui.tenant-is-required') }] },
   };
   const departmentColumns = [
     {
-      title: '父级部门',
+      title: t('ui.parent-department'),
       dataIndex: 'departmentId',
       valueType: 'cascader',
-      fieldProps: { placeholder: '请选择部门', allowClear: true, changeOnSelect: true, options: departmentTree },
-      formItemProps: { rules: [{ required: true, message: '部门不能为空' }] },
+      fieldProps: { placeholder: t('ui.select-department'), allowClear: true, changeOnSelect: true, options: departmentTree },
+      formItemProps: { rules: [{ required: true, message: t('ui.department-is-required') }] },
     },
     {
-      title: '部门名称',
+      title: t('ui.department-name'),
       dataIndex: 'name',
       valueType: 'text',
-      fieldProps: { placeholder: '请输入部门名称', allowClear: true },
-      formItemProps: { rules: [{ required: true, message: '部门名称不能为空' }, { type: 'string', min: 2, max: 50, message: '最少输入2个字符的部门名称或最多输入50个字符的部门名称' }] },
+      fieldProps: { placeholder: t('ui.enter-department-name'), allowClear: true },
+      formItemProps: { rules: [{ required: true, message: t('ui.department-name-is-required') }, { type: 'string', min: 2, max: 50, message: t('ui.department-name-length-2-to-50') }] },
     },
     {
-      title: '排序',
+      title: t('ui.sort-order'),
       dataIndex: 'sort',
       valueType: 'digit',
-      fieldProps: { placeholder: '请输入租户排序', stringMode: true, style: { width: '100%' } },
+      fieldProps: { placeholder: t('ui.enter-tenant-sort-order'), stringMode: true, style: { width: '100%' } },
     },
     {
-      title: '部门状态',
+      title: t('ui.department-status'),
       dataIndex: 'enable',
       valueType: 'select',
       fieldProps: {
-        placeholder: '请选择部门状态',
+        placeholder: t('ui.select-department-status'),
         allowClear: true,
-        options: [{ label: '禁用', value: 0 }, { label: '启用', value: 1 }],
+        options: [{ label: t('ui.disabled'), value: 0 }, { label: t('ui.enabled'), value: 1 }],
       },
     },
   ];
   const formColumns = drawType === 2
     ? [{
-      title: '分配角色',
+      title: t('ui.assign-role'),
       dataIndex: 'ids',
       valueType: 'select',
-      fieldProps: { mode: 'multiple', placeholder: '请选择角色', allowClear: true, options: roleOptions },
-      formItemProps: { rules: [{ required: true, message: '角色不能为空' }] },
+      fieldProps: { mode: 'multiple', placeholder: t('ui.select-role'), allowClear: true, options: roleOptions },
+      formItemProps: { rules: [{ required: true, message: t('ui.role-is-required') }] },
     }]
     : [
       ...(isSuperAdmin ? [tenancyColumn] : []),
       ...(drawType === 1 ? [{
-        title: '分配角色',
+        title: t('ui.assign-role'),
         dataIndex: 'roleIds',
         valueType: 'select',
-        fieldProps: { mode: 'multiple', placeholder: '请选择角色', allowClear: true, options: roleOptions },
-        formItemProps: { rules: [{ required: true, message: '角色不能为空' }] },
+        fieldProps: { mode: 'multiple', placeholder: t('ui.select-role'), allowClear: true, options: roleOptions },
+        formItemProps: { rules: [{ required: true, message: t('ui.role-is-required') }] },
       }] : []),
       ...departmentColumns,
     ];
@@ -159,12 +159,12 @@ const Index = (props) => {
       },
     },
     {
-      name: '部门详情',
+      name: t('ui.department-details'),
       permission: 'department.details',
       click: (data) => navigate(`/control/department/details?id=${data?.id}`),
     },
     {
-      name: '分配部门角色',
+      name: t('ui.assign-department-roles'),
       permission: 'department.assign',
       click: (data) => {
         props?.departmentFunc?.detailsDepartment({ id: data?.id }).then((res) => {
@@ -174,18 +174,18 @@ const Index = (props) => {
       },
     },
     {
-      name: '删除部门',
+      name: t('ui.delete-department'),
       permission: 'department.delete.[0-9]{1,100}',
       click: (data) => {
         Modal.confirm({
-          title: '确认删除部门',
+          title: t('ui.delete-department.field'),
           icon: <ExclamationCircleOutlined />,
-          content: '删除部门之后将无法恢复,会影响其他用户，请谨慎操作',
-          okText: '确认',
-          cancelText: '取消',
+          content: t('ui.deleting-this-department-is-permanent-and-affects-other-users'),
+          okText: t('ui.confirm'),
+          cancelText: t('ui.cancel'),
           onOk: () => {
             props?.departmentFunc?.deleteDepartment(data?.id).then(() => {
-              notification.success({ message: '删除成功', description: '删除部门成功' });
+              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.department-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -196,9 +196,9 @@ const Index = (props) => {
 
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', fixed: 'left', width: 80, search: false },
-    { title: '部门名称', dataIndex: 'name', width: 120, key: 'name' },
+    { title: t('ui.department-name'), dataIndex: 'name', width: 120, key: 'name' },
     {
-      title: '所属租户',
+      title: t('ui.tenant'),
       dataIndex: 'tenancyId',
       width: 100,
       key: 'tenancyId',
@@ -206,21 +206,21 @@ const Index = (props) => {
       render: (_, r) => props?.tenancyList?.find((f) => f.id == r.tenancyId)?.name ?? '-',
     },
     {
-      title: '部门状态',
+      title: t('ui.department-status'),
       dataIndex: 'enable',
       width: 100,
       key: 'enable',
       search: false,
       render: (_, record) => {
-        const mapStatus = { 0: '禁用', 1: '启用' };
+        const mapStatus = { 0: t('ui.disabled'), 1: t('ui.enabled') };
         return props?.userInfo?.actions?.includes('department.modifystatus') ? (
           <Switch
             checked={Boolean(record.enable)}
-            checkedChildren="启用"
-            unCheckedChildren="禁用"
+            checkedChildren={t('ui.enabled')}
+            unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
               props?.departmentFunc?.modifyStatus({ id: record?.id, status: Number(e) }).then(() => {
-                notification.success({ message: '修改成功', description: '修改部门状态成功' });
+                notification.success({ message: t('ui.updated-successfully'), description: t('ui.department-status-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -231,7 +231,7 @@ const Index = (props) => {
       },
     },
     {
-      title: '创建时间',
+      title: t('ui.created-at'),
       dataIndex: 'createTime',
       key: 'createTime',
       width: 160,
@@ -248,7 +248,7 @@ const Index = (props) => {
     },
   ];
 
-  const mapTitle = { 0: '添加部门', 1: '修改部门', 2: '分配角色' };
+  const mapTitle = { 0: t('ui.add-department'), 1: t('ui.edit-department'), 2: t('ui.assign-role') };
 
   return (
     <div>
@@ -262,7 +262,7 @@ const Index = (props) => {
         }}
         columns={columns}
         scroll={{ x: 968 }}
-        pagination={{ pageSize: 200, pageSizeOptions: ['200', '500', '1000'], showSizeChanger: true, showTotal: (t) => `总条目: ${t} 条` }}
+        pagination={{ pageSize: 200, pageSizeOptions: ['200', '500', '1000'], showSizeChanger: true, showTotal: (total) => t('ui.total', { total }) }}
         search={{ labelWidth: 'auto', searchText: t('common.query'), resetText: t('common.reset') }}
         toolBarRender={() => [
           <AuthControl key="add" userInfo={props?.userInfo} list={[{ name: t('common.add'), permission: 'department.create', type: 'primary', icon: <PlusCircleOutlined />, click: () => { setInitFromValue(null); onOpenDarw(0); } }]} type="button" />,
@@ -280,7 +280,7 @@ const Index = (props) => {
           return true;
         }}
         onReset={() => setShowDarw(false)}
-        submitter={{ searchConfig: { submitText: '确定', resetText: '取消' } }}
+        submitter={{ searchConfig: { submitText: t('ui.ok'), resetText: t('ui.cancel') } }}
       >
         <BetaSchemaForm layoutType="Embed" submitter={false} columns={formColumns} />
       </DrawerForm>

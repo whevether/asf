@@ -123,14 +123,14 @@ export const request = (store) => {
     // 403 是权限不足，不代表登录失效：只提示，不登出
     if (response?.status === 403) {
       notification['error']({
-        message: '系统提示',
-        description: response?.data?.message || '没有权限执行此操作'
+        message: i18n.t('ui.system-notice'),
+        description: response?.data?.message || i18n.t('ui.you-do-not-have-permission-to-perform-this-action')
       });
     }
     if (response?.status === 401) {
       notification['error']({
-        message: '系统提示',
-        description: '请重新登录'
+        message: i18n.t('ui.system-notice'),
+        description: i18n.t('ui.sign-in-again')
       });
       removeCookie(['token', 'refreshToken']);
       setToken('');
@@ -142,22 +142,22 @@ export const request = (store) => {
     }
     if ([400].indexOf(response?.status) > -1) {
       notification['error']({
-        message: '请求错误',
+        message: i18n.t('ui.request-error'),
         description:
           response?.data.message
       });
     }
     if ([500].indexOf(response?.status) > -1) {
       notification['error']({
-        message: '请求错误',
+        message: i18n.t('ui.request-error'),
         description:
-          '服务器错误'
+          i18n.t('ui.server-error')
       });
     }
     if ([404].indexOf(response?.status) > -1) {
       notification['error']({
-        message: '请求错误',
-        description: '没有这个接口'
+        message: i18n.t('ui.request-error'),
+        description: i18n.t('ui.endpoint-not-found')
       });
     }
     pendingCount = Math.max(0, pendingCount - 1);

@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 // import {setCookie} from 'utils/storage';
 import PropTypes from 'prop-types';
 import * as loginAction from 'store/actions/login';
-import { Button, Input, Tabs, Form, Checkbox, Tooltip, Select } from 'antd';
+import { Tabs, Tooltip } from 'antd';
+import { ProForm, ProFormCheckbox, ProFormSelect, ProFormText } from '@ant-design/pro-components';
 import { UserOutlined, LockOutlined, GithubOutlined } from '@ant-design/icons';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -31,101 +32,89 @@ const Login = (props) => {
       });
     }, 1500);
   }, []);
-  const onFinish = (values) => {
-    props?.loginFunc?.loginUser(Object.assign(values, { loginType: type }))
-      .then(res => {
-        setCookie('token', res?.token);
-        setCookie('refreshToken', res?.refreshToken);
-        setToken(res?.token);
-        props?.commonFunc?.fetchUserInfo().then(()=>{
-          handleGoNav('/');
-        });
-      });
+  const onFinish = async (values) => {
+    try {
+      const session = await props.loginFunc.loginUser({ ...values, loginType: type });
+      setCookie('token', session?.token);
+      setCookie('refreshToken', session?.refreshToken);
+      setToken(session?.token);
+      await props.commonFunc.fetchUserInfo();
+      handleGoNav('/');
+      return true;
+    } catch {
+      return false;
+    }
   };
   return (
     <div className="login-content" style={zindex}>
-      {head('登录')}
+      {head(t('common.login'))}
       <div className="header">
         <div className="logo">
           <a href="https://www.keep-wan.me" target="_blank" />
         </div>
         <div className="title">
-          wchat 社交管理系统
+          {t('ui.wchat-administration')}
         </div>
       </div>
       <div className="content">
         <Tabs activeKey={type} onChange={setType} centered items={[{ label: t('common.account.password'), key: 'account' }, { label: t('common.phone.login'), key: 'mobile' }, { label: t('common.email.password'), key: 'email' }]} />
-        {
-          <Form
-            name="login"
-            className="login-form"
-            initialValues={{ remember: true, tenancyId: '1' }}
-            onFinish={onFinish}
-          >
-            <Form.Item name="tenancyId" rules={[{ required: true, message: '请选择需要登录的租户' }]}>
-              <Select
-                style={{ width: '100%' }}
-                placeholder="选择需要登录的租户"
-                options={(props?.tenancyList || []).map((value) => ({
-                  value: value.id,
-                  label: value.name,
-                }))}
-              />
-            </Form.Item>
-            {
-              type === 'account' &&
-              <Form.Item
-                name="username"
-                rules={[{ required: true, message: '请输入您的账户名' }]}
-              >
-                <Input prefix={<UserOutlined className="site-form-item-icon" />} placeholder="账户名" />
-              </Form.Item>
-            }
-            {
-              type === 'mobile' &&
-              <Form.Item
-                name="username"
-                rules={[{ pattern: /^1[0-9]{10}$/, message: '输入的手机号码正确' }, { required: true, message: '请输入您的手机号码' }]}
-              >
-                <Input type="number" prefix={<UserOutlined className="site-form-item-icon" />} placeholder="手机号码" />
-              </Form.Item>
-            }
-            {
-              type === 'email' &&
-              <Form.Item
-                name="username"
-                rules={[{
-                  type: 'email',
-                  message: '请输入正确的邮箱地址!',
-                }, { required: true, message: '请输入您的邮箱地址' }]}
-              >
-                <Input prefix={<UserOutlined className="site-form-item-icon" />} placeholder="邮箱地址" />
-              </Form.Item>
-            }
-            <Form.Item
-              name="password"
-              rules={[{ required: true, message: '请输入您的账户密码' }]}
-            >
-              <Input
-                prefix={<LockOutlined className="site-form-item-icon" />}
-                type="password"
-                placeholder="账户密码"
-              />
-            </Form.Item>
-            <Form.Item>
-              <Form.Item name="remember" valuePropName="checked" noStyle>
-                <Checkbox>{t('common.remember.me')}</Checkbox>
-              </Form.Item>
-            </Form.Item>
-            <Form.Item>
-              <Button type="primary" htmlType="submit" className="login-form-button">
-                {t('common.login')}
-              </Button>
-            </Form.Item>
-          </Form>
-        }
+        <ProForm
+          name="login"
+          className="login-form"
+          initialValues={{ remember: true, tenancyId: '1' }}
+          onFinish={onFinish}
+          submitter={{
+            resetButtonProps: false,
+            searchConfig: { submitText: t('common.login') },
+            submitButtonProps: { className: 'login-form-button', htmlType: 'submit', preventDefault: true },
+          }}
+        >
+          <ProFormSelect
+            name="tenancyId"
+            rules={[{ required: true, message: t('ui.select-a-tenant-to-sign-in') }]}
+            placeholder={t('ui.select-a-tenant-to-sign-in.field')}
+            options={(props.tenancyList || []).map(({ id, name }) => ({ value: id, label: name }))}
+          />
+          {type === 'account' && (
+            <ProFormText
+              name="username"
+              rules={[{ required: true, message: t('ui.enter-your-username') }]}
+              fieldProps={{ prefix: <UserOutlined className="site-form-item-icon" /> }}
+              placeholder={t('account.username')}
+            />
+          )}
+          {type === 'mobile' && (
+            <ProFormText
+              name="username"
+              rules={[
+                { pattern: /^1[0-9]{10}$/, message: t('ui.enter-a-valid-phone-number') },
+                { required: true, message: t('ui.enter-your-phone-number') },
+              ]}
+              fieldProps={{ type: 'number', prefix: <UserOutlined className="site-form-item-icon" /> }}
+              placeholder={t('ui.phone-number')}
+            />
+          )}
+          {type === 'email' && (
+            <ProFormText
+              name="username"
+              rules={[
+                { type: 'email', message: t('ui.enter-a-valid-email-address') },
+                { required: true, message: t('ui.enter-your-email-address') },
+              ]}
+              fieldProps={{ prefix: <UserOutlined className="site-form-item-icon" /> }}
+              placeholder={t('ui.email-address')}
+            />
+          )}
+          <ProFormText.Password
+            name="password"
+            rules={[{ required: true, message: t('ui.enter-your-password') }]}
+            fieldProps={{ prefix: <LockOutlined className="site-form-item-icon" />, visibilityToggle: false }}
+            placeholder={t('ui.account-password')}
+          />
+          <ProFormCheckbox name="remember">{t('common.remember.me')}</ProFormCheckbox>
+        </ProForm>
         <div className="footer">
-          <Tooltip title="github地址">
+          <Tooltip title={t('ui.github-url')}>
             <a title="github" target="_blank" href="https://github.com/whevether/asf"><GithubOutlined /></a>
           </Tooltip>
         </div>

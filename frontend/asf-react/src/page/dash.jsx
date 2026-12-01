@@ -1,10 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { head } from 'utils/head';
 import { Chart } from 'components/index';
 
 // 科技风 Mock 图表配置（渐变面积 + 发光线条）
-const getTechChartOptions = () => {
-  const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+const getTechChartOptions = (t) => {
+  const months = [t('ui.january'), t('ui.february'), t('ui.march'), t('ui.april'), t('ui.may'), t('ui.june'), t('ui.july'), t('ui.august'), t('ui.september'), t('ui.october'), t('ui.november'), t('ui.december')];
   const mockTraffic = [320, 480, 610, 520, 780, 920, 850, 1010, 1180, 1320, 1280, 1450];
   const mockActive = [180, 260, 380, 290, 420, 550, 480, 620, 710, 820, 780, 890];
   const mockConvert = [12, 18, 24, 19, 28, 35, 31, 42, 48, 55, 52, 58];
@@ -22,7 +23,7 @@ const getTechChartOptions = () => {
       axisPointer: { type: 'cross', lineStyle: { color: 'rgba(0, 229, 255, 0.5)' } },
     },
     legend: {
-      data: ['访问量', '活跃用户', '转化率'],
+      data: [t('ui.visits'), t('ui.active-users'), t('ui.conversion-rate')],
       bottom: 0,
       textStyle: { color: 'rgba(0, 229, 255, 0.9)', fontSize: 12 },
       itemGap: 24,
@@ -39,12 +40,12 @@ const getTechChartOptions = () => {
       splitLine: { show: false },
     },
     yAxis: [
-      { type: 'value', name: '数量', nameTextStyle: { color: 'rgba(0, 229, 255, 0.7)' }, axisLine: { show: false }, axisLabel: { color: 'rgba(0, 229, 255, 0.7)' }, splitLine: { lineStyle: { color: 'rgba(0, 229, 255, 0.08)' } } },
-      { type: 'value', name: '转化率(%)', nameTextStyle: { color: 'rgba(138, 43, 226, 0.8)' }, axisLine: { show: false }, axisLabel: { color: 'rgba(138, 43, 226, 0.8)' }, splitLine: { show: false } },
+      { type: 'value', name: t('ui.count'), nameTextStyle: { color: 'rgba(0, 229, 255, 0.7)' }, axisLine: { show: false }, axisLabel: { color: 'rgba(0, 229, 255, 0.7)' }, splitLine: { lineStyle: { color: 'rgba(0, 229, 255, 0.08)' } } },
+      { type: 'value', name: t('ui.conversion-rate.field'), nameTextStyle: { color: 'rgba(138, 43, 226, 0.8)' }, axisLine: { show: false }, axisLabel: { color: 'rgba(138, 43, 226, 0.8)' }, splitLine: { show: false } },
     ],
     series: [
       {
-        name: '访问量',
+        name: t('ui.visits'),
         type: 'line',
         smooth: true,
         symbol: 'circle',
@@ -55,7 +56,7 @@ const getTechChartOptions = () => {
         areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: cyan + '0.35)' }, { offset: 1, color: cyan + '0)' }] } },
       },
       {
-        name: '活跃用户',
+        name: t('ui.active-users'),
         type: 'line',
         smooth: true,
         symbol: 'circle',
@@ -66,7 +67,7 @@ const getTechChartOptions = () => {
         areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: blue + '0.3)' }, { offset: 1, color: blue + '0)' }] } },
       },
       {
-        name: '转化率',
+        name: t('ui.conversion-rate'),
         type: 'line',
         yAxisIndex: 1,
         smooth: true,
@@ -82,11 +83,12 @@ const getTechChartOptions = () => {
 };
 
 const Dash = () => {
+  const { t } = useTranslation();
     return (
         <div className="dash">
-            {head('控制台')}
+            {head(t('common.menu.dash'))}
             <div style={{ width: '100%', minHeight: '360px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <Chart options={getTechChartOptions()} typeObj={{ type: 'line' }} />
+                <Chart options={getTechChartOptions(t)} typeObj={{ type: 'line' }} />
             </div>
         </div>
     );

@@ -41,7 +41,6 @@ public class TranslateCreateRequestDto
 	///   多语言值
 	/// </summary>
 	[Required(ErrorMessageResourceName = "Val_TranslateValueRequired", ErrorMessageResourceType = typeof(SharedResource))]
-  [MinLength(2, ErrorMessageResourceName = "Val_TranslateValueMinLength", ErrorMessageResourceType = typeof(SharedResource))]
   [MaxLength(5000, ErrorMessageResourceName = "Val_TranslateValueMaxLength", ErrorMessageResourceType = typeof(SharedResource))]
   public string Value { get; set; }
 

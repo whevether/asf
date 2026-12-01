@@ -1,3 +1,4 @@
+import i18n from './i18n.js';
 import Cookies from 'js-cookie';
 import {notification} from 'antd';
 import dayjs from 'dayjs';
@@ -11,7 +12,7 @@ export const getCookie = (name)=>{
     }
   }catch(err){
     notification.open({
-      message: '获取cookie错误',
+      message: i18n.t('ui.could-not-read-cookie'),
       description:
         err
     });
@@ -25,7 +26,7 @@ export const setCookie = (name, value, domain)=>{
     }
   }catch(err){
     notification.open({
-      message: '设置cookie错误',
+      message: i18n.t('ui.could-not-set-cookie'),
       description:
         err
     });
@@ -41,7 +42,7 @@ export const removeCookie = (arr, domain)=>{
     }
   }catch(err){
     notification.open({
-      message: '删除cookie错误',
+      message: i18n.t('ui.could-not-delete-cookie'),
       description:
         err
     });
