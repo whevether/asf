@@ -1,6 +1,6 @@
 # 本地 ASF 数据库待确认清单
 
-已核对清理后的本地 PostgreSQL `asf`。API 共清理 50 条，随后新增修改账户名登记 1 条。已删除的记录 ID 保存在 [清理脚本](backend/ASF/ASF.Web/Sql/20261201_trim_legacy_catalog.sql)中。
+已核对清理后的本地 PostgreSQL `asf`。API 共清理 50 条，随后新增修改账户名登记 1 条。当前结构和数据已导出至 [db.sql](backend/ASF/ASF.Web/db.sql)。
 
 | 类别 | 清理前 | 已删除 | 当前 |
 | --- | ---: | ---: | ---: |
@@ -24,7 +24,7 @@
 | 627426981067579392 | GET | `/api/asf/appsetting/getappsetting/{id?}` | 16 |
 | 86 | PUT | `/api/asf/account/modifyusername` | 3 |
 
-应用设置登记覆盖有 ID 和无 ID 两种路径。其他接口的多个请求方法按确认结果保留。当前没有待确认的 API 登记。[登记升级脚本](backend/ASF/ASF.Web/Sql/20261201_align_api_paths.sql)
+应用设置登记覆盖有 ID 和无 ID 两种路径。其他接口的多个请求方法按确认结果保留。当前没有待确认的 API 登记。
 
 ## 共用权限
 
