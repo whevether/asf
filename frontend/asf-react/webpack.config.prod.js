@@ -55,6 +55,7 @@ const config = {
     chunkFilename: "js/[name]-[contenthash:8].js",
   },
   optimization: {
+    runtimeChunk: "single",
     minimize: true,
     minimizer: [
       new TerserPlugin({
