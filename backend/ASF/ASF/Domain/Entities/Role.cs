@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
+using ASF.Domain.Values;
 using ASF.Internal;
 
 namespace ASF.Domain.Entities;
@@ -40,6 +41,8 @@ public class Role : Entity<long>
     ///   是否启用
     /// </summary>
     public uint? Enable { get; set; }
+
+    internal bool IsEnabled() => Enable == null || (EnabledType)Enable == EnabledType.Enable;
 
     /// <summary>
     ///   创建用户

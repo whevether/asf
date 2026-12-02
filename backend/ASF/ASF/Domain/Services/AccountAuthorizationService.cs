@@ -50,7 +50,7 @@ public class AccountAuthorizationService
   {
     var context = _httpContextAccessor.HttpContext;
     var request = context.Request;
-    var requestPath = (request.PathBase + request.Path).ToString().ToLower();
+    var requestPath = (request.PathBase + request.Path).ToString().ToLowerInvariant();
 
     var api = await MatchApiPermission(requestPath.Trim());
     if (api == null)
@@ -60,7 +60,8 @@ public class AccountAuthorizationService
     }
 
     _logger.LogDebug($"[{request.Method}]{requestPath} 匹配权限id {api.Id}");
-    if (!api.HttpMethods.Contains(request.Method.ToLower()))
+    if (api.HttpMethods?.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+        .Contains(request.Method, StringComparer.OrdinalIgnoreCase) != true)
     {
       _logger.LogWarning($"请求方法不匹配 : [{request.Method}]{requestPath}");
       return Result<Api>.ReFailure(ResultCodes.NotAcceptable);
@@ -72,16 +73,16 @@ public class AccountAuthorizationService
       return Result<Api>.ReFailure(ResultCodes.NotAcceptable);
     }
 
-    if ((PermissionType)api.Type == PermissionType.OpenApi)
+    if ((ApiType?)api.Type == ApiType.OpenApi)
     {
       _logger.LogDebug($"{api.Id} 公开api授权成功");
       return Result<Api>.ReSuccess(api);
     }
 
     // 会员 token 的 sub 是会员 Id，绝不能拿去匹配后台账号（Id 撞号会被当成管理员）。
-    if (context.User.IsMember())
+    if (context.User.Identity?.IsAuthenticated != true || context.User.IsMember())
     {
-      _logger.LogWarning($"会员 token 访问非开放接口 {requestPath}");
+      _logger.LogWarning($"非后台账户访问非开放接口 {requestPath}");
       return Result<Api>.ReFailure(ResultCodes.NotAcceptable);
     }
 
@@ -93,21 +94,14 @@ public class AccountAuthorizationService
       return Result<Api>.ReFailure(ResultCodes.NotAcceptable);
     }
 
-    if (account.Role.Count == 0 && account.Department != null && account.Department.Role.Count == 0)
-    {
-      _logger.LogDebug("账户不包含角色");
-      return Result<Api>.ReFailure(ResultCodes.NotAcceptable);
-    }
+    bool GrantsPermission(Role role) =>
+      role.IsEnabled() &&
+      role.Permission.Any(permission =>
+        permission.Id == api.PermissionId && (EnabledType?)permission.Enable == EnabledType.Enable);
 
-    if (account.Department != null && account.Department.Role.Count != 0 && account.Department.Role.Any(f =>
-          (f.Enable != null && (EnabledType)f.Enable == EnabledType.Disabled) || f.Permission.Count(x =>
-            x.Enable != null && (EnabledType)x.Enable == EnabledType.Enable && x.Id == api.PermissionId) == 0)
-        &&
-        account.Role.Count != 0 && account.Role.Any(f =>
-          (f.Enable != null && (EnabledType)f.Enable == EnabledType.Disabled) || f.Permission.Count(x =>
-            x.Enable != null && (EnabledType)x.Enable == EnabledType.Enable && x.Id == api.PermissionId) == 0))
+    if (!account.Role.Any(GrantsPermission) && account.Department?.Role.Any(GrantsPermission) != true)
     {
-      _logger.LogWarning($"角色 {string.Join(",", account.Department.Role.Select(s => s.Name))} 被禁用");
+      _logger.LogWarning("账户 {AccountId} 缺少接口权限 {PermissionId}", uid, api.PermissionId);
       return Result<Api>.ReFailure(ResultCodes.NotAcceptable);
     }
 

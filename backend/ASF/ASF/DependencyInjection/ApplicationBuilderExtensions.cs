@@ -1,5 +1,4 @@
-﻿using System.Net;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using ASF.Internal.Results;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -29,19 +28,6 @@ public static class ApplicationBuilderExtensions
         context.Response.Headers.ContentLanguage = responseLanguage;
         return Task.CompletedTask;
       });
-      await next();
-    });
-    // Nginx 代理时获取真实 IP
-    app.Use(async (context, next) =>
-    {
-      var headers = context.Request.Headers;
-      if (headers.ContainsKey("X-Forwarded-For"))
-      {
-        var forwarded = headers["X-Forwarded-For"].ToString().Split(',')[0].Trim();
-        if (IPAddress.TryParse(forwarded, out var ip))
-          context.Connection.RemoteIpAddress = ip;
-      }
-
       await next();
     });
     return app.UseASFMiddleware();

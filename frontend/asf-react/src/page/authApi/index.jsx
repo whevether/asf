@@ -5,7 +5,7 @@ import { timeToDate } from 'utils/storage';
 import * as apiAuthAction from 'store/actions/authApi';
 import * as permissionAction from 'store/actions/permission';
 import { useDispatch, useSelector } from 'react-redux';
-import { Switch, notification, Modal, Tag } from 'antd';
+import { App, Switch, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
 import { AuthControl } from 'components/index';
@@ -16,6 +16,7 @@ const Index = () => {
   const userInfo = useSelector((state) => state?.common?.data);
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
+  const { notification, modal } = App.useApp();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
   const [drawType, setDrawType] = useState(0);
@@ -70,14 +71,14 @@ const Index = () => {
       data.permissionId = data?.permissionId?.slice(-1)[0];
       data.httpMethods = data?.httpMethods?.join(',');
       await dispatch(apiAuthAction.createApi(data));
-      notification.success({ message: t('ui.added-successfully'), description: t('ui.api-added-successfully') });
+      notification.success({ title: t('ui.added-successfully'), description: t('ui.api-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.permissionId = data?.permissionId?.[data?.permissionId?.length - 1];
       data.httpMethods = data?.httpMethods?.join(',');
       data.id = initFromValue.id;
       await dispatch(apiAuthAction.modifyApi(data));
-      notification.success({ message: t('ui.updated-successfully'), description: t('ui.api-updated-successfully') });
+      notification.success({ title: t('ui.updated-successfully'), description: t('ui.api-updated-successfully') });
       actionRef.current?.reload();
     }
   };
@@ -174,7 +175,7 @@ const Index = () => {
     permission: 'api.details',
     click: (data) => {
       const mapType = { 1: t('ui.menu-group'), 2: t('ui.menu-item'), 3: t('ui.function') };
-      Modal.confirm({
+      modal.confirm({
         width: '100%',
         content: (
           <Fragment>
@@ -211,7 +212,7 @@ const Index = () => {
     name: t('ui.delete-api'),
     permission: 'api.delete.[0-9]{1,100}',
     click: (data) => {
-      Modal.confirm({
+      modal.confirm({
         title: t('ui.delete-this-api'),
         icon: <ExclamationCircleOutlined />,
         content: t('ui.deleting-this-api-is-permanent'),
@@ -220,7 +221,7 @@ const Index = () => {
         onOk: () => {
           dispatch(apiAuthAction.deleteApi(data?.id))
             .then(() => {
-              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.api-deleted-successfully') });
+              notification.success({ title: t('ui.deleted-successfully'), description: t('ui.api-deleted-successfully') });
               actionRef.current?.reload();
             });
         }
@@ -259,7 +260,7 @@ const Index = () => {
             unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
               dispatch(apiAuthAction.modifyStatus({ id: record?.id, status: Number(e) })).then(() => {
-                notification.success({ message: t('ui.updated-successfully'), description: t('ui.api-status-updated-successfully') });
+                notification.success({ title: t('ui.updated-successfully'), description: t('ui.api-status-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -343,7 +344,8 @@ const Index = () => {
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
-        drawerProps={{ width: 720, destroyOnHidden: true }}
+        size={720}
+        drawerProps={{ destroyOnHidden: true }}
         onOpenChange={setShowDarw}
         onFinish={async (values) => {
           await onFinish(values);

@@ -6,7 +6,7 @@ import * as menuAction from 'store/actions/menu';
 import * as permissionAction from 'store/actions/permission';
 import * as translateAction from 'store/actions/translate';
 import { useDispatch, useSelector } from 'react-redux';
-import { Switch, notification, Modal, Tag } from 'antd';
+import { App, Switch, Tag } from 'antd';
 import { createFromIconfontCN, ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
 import { AuthControl } from 'components/index';
@@ -21,6 +21,7 @@ const Index = () => {
   const userInfo = useSelector((state) => state?.common?.data);
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
+  const { notification, modal } = App.useApp();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
   const [drawType, setDrawType] = useState(0);
@@ -75,13 +76,13 @@ const Index = () => {
     if (drawType === 0) {
       data.permissionId = data?.permissionId?.slice(-1)[0];
       await dispatch(menuAction.createMenu(data));
-      notification.success({ message: t('ui.added-successfully'), description: t('ui.menu-added-successfully') });
+      notification.success({ title: t('ui.added-successfully'), description: t('ui.menu-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.permissionId = data?.permissionId?.[data?.permissionId?.length - 1];
       data.id = initFromValue.id;
       await dispatch(menuAction.modifyMenu(data));
-      notification.success({ message: t('ui.updated-successfully'), description: t('ui.menu-updated-successfully') });
+      notification.success({ title: t('ui.updated-successfully'), description: t('ui.menu-updated-successfully') });
       actionRef.current?.reload();
     }
   };
@@ -184,7 +185,7 @@ const Index = () => {
     permission: 'menu.details',
     click: (data) => {
       const mapType = { 1: t('ui.menu-group'), 2: t('ui.menu-item'), 3: t('ui.function') };
-      Modal.confirm({
+      modal.confirm({
         title: t('ui.menu-details'),
         width: '100%',
         content: (
@@ -220,7 +221,7 @@ const Index = () => {
     name: t('ui.delete-menu'),
     permission: 'menu.delete.[0-9]{1,100}',
     click: (data) => {
-      Modal.confirm({
+      modal.confirm({
         title: t('ui.delete-this-menu'),
         icon: <ExclamationCircleOutlined />,
         content: t('ui.deleting-this-menu-is-permanent'),
@@ -229,7 +230,7 @@ const Index = () => {
         onOk: () => {
           dispatch(menuAction.deleteMenu(data?.id))
             .then(() => {
-              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.menu-deleted-successfully') });
+              notification.success({ title: t('ui.deleted-successfully'), description: t('ui.menu-deleted-successfully') });
               actionRef.current?.reload();
             });
         }
@@ -281,7 +282,7 @@ const Index = () => {
             unCheckedChildren={t('ui.visible.field')}
             onChange={(e) => {
               dispatch(menuAction.modifyHidden({ id: record?.id, status: Number(e) })).then(() => {
-                notification.success({ message: t('ui.updated-successfully'), description: t('ui.menu-visibility-updated-successfully') });
+                notification.success({ title: t('ui.updated-successfully'), description: t('ui.menu-visibility-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -338,7 +339,8 @@ const Index = () => {
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
-        drawerProps={{ width: 720, destroyOnHidden: true }}
+        size={720}
+        drawerProps={{ destroyOnHidden: true }}
         onOpenChange={setShowDarw}
         onFinish={async (values) => {
           await onFinish(values);

@@ -10,7 +10,6 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="AutoMapper" Version="17.0.0" />
-        <PackageReference Include="Coravel" Version="6.0.2" />
         <PackageReference Include="IdGen" Version="3.0.7" />
         <PackageReference Include="MailKit" Version="5.0.0" />
         <!-- Pin the patched CMS parser used transitively by MimeKit. -->

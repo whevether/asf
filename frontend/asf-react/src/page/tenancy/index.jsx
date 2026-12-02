@@ -5,7 +5,7 @@ import { timeToDate } from 'utils/storage';
 import * as tenancyAction from 'store/actions/tenancy';
 import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable, ProDescriptions } from '@ant-design/pro-components';
-import { Modal, notification, Tag } from 'antd';
+import { App, Tag } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { ProTableCompat, AuthControl } from 'components/index';
 
@@ -51,6 +51,7 @@ const Index = () => {
   const dispatch = useDispatch();
   const userInfo = useSelector((state) => state?.common?.data);
   const { t } = useTranslation();
+  const { notification, modal } = App.useApp();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
   const [drawType, setDrawType] = useState(0);
@@ -68,12 +69,12 @@ const Index = () => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await dispatch(tenancyAction.createTenancy(data));
-      notification.success({ message: t('ui.added-successfully'), description: t('ui.tenant-added-successfully') });
+      notification.success({ title: t('ui.added-successfully'), description: t('ui.tenant-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await dispatch(tenancyAction.modifyTenancy(data));
-      notification.success({ message: t('ui.updated-successfully'), description: t('ui.tenant-updated-successfully') });
+      notification.success({ title: t('ui.updated-successfully'), description: t('ui.tenant-updated-successfully') });
       actionRef.current?.reload();
     }
   };
@@ -116,7 +117,7 @@ const Index = () => {
       permission: 'tenancy.details',
       click: (data) => {
         dispatch(tenancyAction.detailsTenancy({ id: data?.id })).then((res) => {
-          Modal.info({
+          modal.info({
             width: '90%',
             content: (
               <>
@@ -151,7 +152,7 @@ const Index = () => {
       isAction: true,
       permission: 'tenancy.delete',
       click: (data) => {
-        Modal.confirm({
+        modal.confirm({
           title: t('ui.delete-tenant.field'),
           icon: <ExclamationCircleOutlined />,
           content: t('ui.deleting-this-tenant-is-permanent'),
@@ -159,7 +160,7 @@ const Index = () => {
           cancelText: t('ui.cancel'),
           onOk: () => {
             dispatch(tenancyAction.deleteTenancy({ id: data.id, status: 1 })).then(() => {
-              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.tenant-deleted-successfully') });
+              notification.success({ title: t('ui.deleted-successfully'), description: t('ui.tenant-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -222,7 +223,8 @@ const Index = () => {
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
-        drawerProps={{ width: 720, destroyOnHidden: true }}
+        size={720}
+        drawerProps={{ destroyOnHidden: true }}
         onOpenChange={setShowDarw}
         onFinish={async (values) => {
           await onFinish(values);

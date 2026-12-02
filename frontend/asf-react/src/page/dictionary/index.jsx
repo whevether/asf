@@ -5,7 +5,7 @@ import { timeToDate } from 'utils/storage';
 import * as dictionaryAction from 'store/actions/dictionary';
 import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
-import { Modal, notification } from 'antd';
+import { App } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 
@@ -15,6 +15,7 @@ const Index = () => {
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const countryList = useSelector((state) => state?.common?.countryList);
   const { t } = useTranslation();
+  const { notification, modal } = App.useApp();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
   const [drawType, setDrawType] = useState(0);
@@ -34,12 +35,12 @@ const Index = () => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await dispatch(dictionaryAction.createDictionary(data));
-      notification.success({ message: t('ui.added-successfully'), description: t('ui.dictionary-added-successfully') });
+      notification.success({ title: t('ui.added-successfully'), description: t('ui.dictionary-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await dispatch(dictionaryAction.modifyDictionary(data));
-      notification.success({ message: t('ui.updated-successfully'), description: t('ui.dictionary-updated-successfully') });
+      notification.success({ title: t('ui.updated-successfully'), description: t('ui.dictionary-updated-successfully') });
       actionRef.current?.reload();
     }
   };
@@ -129,7 +130,7 @@ const Index = () => {
       isAction: true,
       permission: 'dictionary.delete.[0-9]{1,100}',
       click: (data) => {
-        Modal.confirm({
+        modal.confirm({
           title: t('ui.delete-dictionary.field'),
           icon: <ExclamationCircleOutlined />,
           content: t('ui.deleting-this-dictionary-is-permanent'),
@@ -137,7 +138,7 @@ const Index = () => {
           cancelText: t('ui.cancel'),
           onOk: () => {
             dispatch(dictionaryAction.deleteDictionary(data.id)).then(() => {
-              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.dictionary-deleted-successfully') });
+              notification.success({ title: t('ui.deleted-successfully'), description: t('ui.dictionary-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -206,7 +207,8 @@ const Index = () => {
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
-        drawerProps={{ width: 720, destroyOnHidden: true }}
+        size={720}
+        drawerProps={{ destroyOnHidden: true }}
         onOpenChange={setShowDarw}
         onFinish={async (values) => {
           await onFinish(values);

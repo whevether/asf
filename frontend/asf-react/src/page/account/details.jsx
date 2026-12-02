@@ -1,10 +1,10 @@
 import { ProCard } from '@ant-design/pro-components';
 import { useTranslation } from 'react-i18next';
-import { Row, Col, Avatar, Tag, notification, Modal, Upload } from 'antd';
+import { App, Row, Col, Avatar, Tag, Modal, Upload } from 'antd';
 import React, { Fragment, useEffect, useState } from 'react';
 import { head } from 'utils/head';
 import * as accountAction from 'store/actions/account';
-import * as commonAction from 'store/actions/common';
+import { avatarUploadProps } from './avatarUpload.js';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router';
 import { AppstoreAddOutlined, AimOutlined, FieldTimeOutlined, PhoneOutlined, AlignCenterOutlined, UsergroupDeleteOutlined, UserOutlined, UserSwitchOutlined, BankOutlined, InboxOutlined } from '@ant-design/icons';
@@ -15,6 +15,7 @@ const Details = ({ ownAccount }) => {
   const dispatch = useDispatch();
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
+  const { notification } = App.useApp();
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -217,29 +218,19 @@ const Details = ({ ownAccount }) => {
         </Col>
       </Row>
       <Modal title={t('ui.edit-avatar')} open={showModal} closable={true} onCancel={()=>setShowModal(false)} onOk={()=>setShowModal(false)}>
-        <Upload.Dragger name="files" customRequest={(obj) => {
-          let formData = new FormData();
-          formData.append('file', obj.file);
-          formData.append('type', 'avatar');
-          dispatch(commonAction.upload(formData))
-            .then(res => {
-              if (res?.length <= 0) {
-                notification.error({ message: t('ui.select-an-avatar-to-upload') });
-                return;
-              }
-              dispatch(accountAction.modifyAccountAvatar({ id: details?.id, avatar: res[0]?.url }))
-                .then(() => {
-                  loadDetails();
-                  setShowModal(false);
-                });
-            });
-        }} beforeUpload={(file) => {
-          const isImg = file.type === 'image/png' || file.type === 'image/jpg' || file.type === 'image/jpeg' || file.type === 'image/gif' || file.type === 'image/svg+xml';
-          if (!isImg) {
-            notification.error({ message: t('ui.only-image-files-are-allowed') });
-          }
-          return isImg;
-        }} accept="image/*">
+        <Upload.Dragger
+          name="files"
+          {...avatarUploadProps({
+            dispatch,
+            accountId: details?.id,
+            notification,
+            t,
+            onSaved: () => {
+              loadDetails();
+              setShowModal(false);
+            },
+          })}
+        >
           <p className="ant-upload-drag-icon">
             <InboxOutlined />
           </p>

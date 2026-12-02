@@ -6,14 +6,12 @@ import permission from './permission.js';
 import menu from './menu.js';
 import role from './role.js';
 import authApi from './authApi.js';
-import editor from './editor.js';
 import tenancy from './tenancy.js';
 import department from './department.js';
 import translate from './translate.js';
 import dictionary from './dictionary.js';
 import post from './post.js';
 import country from './country.js';
-import member from './member.js';
 const rootReducer = combineReducers({
   common,
   account,
@@ -25,10 +23,8 @@ const rootReducer = combineReducers({
   post,
   role,
   authApi,
-  editor,
   menu,
   permission,
-  country,
-  member
+  country
 });
 export default rootReducer;

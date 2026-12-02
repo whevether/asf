@@ -6,7 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
-using Web.Middleware;
+using testapi1.Services;
 using Consul;
 using System;
 namespace testapi1
@@ -35,6 +35,7 @@ namespace testapi1
       //   client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact;
       // }
         ));
+      services.AddHostedService<ConsulRegistrationService>();
       services.AddControllers();
       services.AddSwaggerGen(c =>
       {
@@ -43,7 +44,7 @@ namespace testapi1
     }
 
     // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-    public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IHostApplicationLifetime lifetime)
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
       if (env.IsDevelopment())
       {
@@ -60,7 +61,6 @@ namespace testapi1
       {
         endpoints.MapControllers();
       });
-      app.RegisterWithConsul(lifetime, Configuration);
     }
 
     private static void HealthMap(IApplicationBuilder app)

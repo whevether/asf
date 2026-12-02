@@ -3,9 +3,10 @@ import React, { useState, useRef } from 'react';
 import { head } from 'utils/head';
 import { timeToDate } from 'utils/storage';
 import * as accountAction from 'store/actions/account';
+import { avatarUploadProps } from './avatarUpload.js';
 import * as commonAction from 'store/actions/common';
 import { useDispatch, useSelector } from 'react-redux';
-import { notification, Switch, Modal, Upload, Image, Tooltip } from 'antd';
+import { App, Switch, Modal, Upload, Image, Tooltip } from 'antd';
 import { ExclamationCircleOutlined, InboxOutlined, PlusCircleOutlined, DeleteOutlined } from '@ant-design/icons';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
 import { AuthControl } from 'components/index';
@@ -18,6 +19,7 @@ const Index = () => {
   const userInfo = useSelector((state) => state?.common?.data);
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
+  const { notification, modal } = App.useApp();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
   const [drawType, setDrawType] = useState(0);
@@ -71,48 +73,48 @@ const Index = () => {
     if (drawType === 0) {
       data.departmentId = data.departmentId?.slice(-1)[0];
       await dispatch(accountAction.createAccount(data));
-      notification.success({ message: t('ui.added-successfully'), description: t('ui.account-added-successfully') });
+      notification.success({ title: t('ui.added-successfully'), description: t('ui.account-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.departmentId = data.departmentId?.slice(-1)[0];
       data.id = initFromValue.id;
       await dispatch(accountAction.modifyAccount(data));
-      notification.success({ message: t('ui.updated-successfully'), description: t('ui.account-updated-successfully') });
+      notification.success({ title: t('ui.updated-successfully'), description: t('ui.account-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 2) {
       data.id = initFromValue.id;
       await dispatch(accountAction.assignAccountRole(data));
-      notification.success({ message: t('ui.assign-role'), description: t('ui.role-assigned-successfully') });
+      notification.success({ title: t('ui.assign-role'), description: t('ui.role-assigned-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 3) {
       data.id = initFromValue.id;
       data.departmentId = data.departmentId?.slice(-1)[0];
       await dispatch(accountAction.assignAccountDepartment(data));
-      notification.success({ message: t('ui.assign-department'), description: t('ui.department-assigned-successfully') });
+      notification.success({ title: t('ui.assign-department'), description: t('ui.department-assigned-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 4) {
       data.id = initFromValue.id;
       await dispatch(accountAction.assignAccountPost(data));
-      notification.success({ message: t('ui.assign-position'), description: t('ui.position-assigned-successfully') });
+      notification.success({ title: t('ui.assign-position'), description: t('ui.position-assigned-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 5) {
       data.id = initFromValue.id;
       await dispatch(accountAction.resetAccountPassword(data));
-      notification.success({ message: t('ui.edit-password'), description: t('ui.password-updated-successfully') });
+      notification.success({ title: t('ui.edit-password'), description: t('ui.password-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 6) {
       data.id = initFromValue.id;
       await dispatch(accountAction.modifyAccountTelPhone(data));
-      notification.success({ message: t('ui.edit-phone'), description: t('ui.phone-updated-successfully') });
+      notification.success({ title: t('ui.edit-phone'), description: t('ui.phone-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 7) {
       data.id = initFromValue.id;
       await dispatch(accountAction.modifyAccountEmail(data));
-      notification.success({ message: t('ui.change-email'), description: t('ui.email-updated-successfully') });
+      notification.success({ title: t('ui.change-email'), description: t('ui.email-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === MODIFY_USERNAME) {
       await dispatch(accountAction.modifyAccountUsername({ id: initFromValue.id, userName: data.userName.trim() }));
-      notification.success({ message: t('account.username.updated') });
+      notification.success({ title: t('account.username.updated') });
       actionRef.current?.reload();
     }
   };
@@ -311,7 +313,7 @@ const Index = () => {
       name: t('ui.delete-account'),
       permission: 'account.delete.[0-9]{1,100}',
       click: (data) => {
-        Modal.confirm({
+        modal.confirm({
           title: t('ui.delete-this-user'),
           icon: <ExclamationCircleOutlined />,
           content: t('ui.deleting-this-user-also-removes-related-data'),
@@ -319,7 +321,7 @@ const Index = () => {
           cancelText: t('ui.cancel'),
           onOk: () => {
             dispatch(accountAction.deleteAccount(data?.id)).then(() => {
-              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.user-deleted-successfully') });
+              notification.success({ title: t('ui.deleted-successfully'), description: t('ui.user-deleted-successfully') });
               actionRef.current?.reload();
             });
           }
@@ -390,7 +392,7 @@ const Index = () => {
             unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
               dispatch(accountAction.modifyAccountStatus({ id: record?.id, status: Number(e) })).then(() => {
-                notification.success({ message: t('ui.updated-successfully'), description: t('ui.account-status-updated-successfully') });
+                notification.success({ title: t('ui.updated-successfully'), description: t('ui.account-status-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -466,7 +468,8 @@ const Index = () => {
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
-        drawerProps={{ width: 720, destroyOnHidden: true }}
+        size={720}
+        drawerProps={{ destroyOnHidden: true }}
         onOpenChange={setShowDarw}
         onFinish={async (values) => {
           await onFinish(values);
@@ -489,27 +492,16 @@ const Index = () => {
         {account && !account?.avatar && (
           <Upload.Dragger
             name="files"
-            customRequest={(obj) => {
-              let formData = new FormData();
-              formData.append('file', obj.file);
-              formData.append('type', 'avatar');
-              dispatch(commonAction.upload(formData)).then(res => {
-                if (!res?.length) {
-                  notification.error({ message: t('ui.select-an-avatar-to-upload') });
-                  return;
-                }
-                dispatch(accountAction.modifyAccountAvatar({ id: account?.id, avatar: res[0]?.url })).then(() => {
-                  actionRef.current?.reload();
-                  setAccount(null);
-                });
-              });
-            }}
-            beforeUpload={(file) => {
-              const isImg = ['image/png', 'image/jpg', 'image/jpeg', 'image/gif', 'image/svg+xml'].includes(file.type);
-              if (!isImg) notification.error({ message: t('ui.only-image-files-are-allowed') });
-              return isImg;
-            }}
-            accept="image/*"
+            {...avatarUploadProps({
+              dispatch,
+              accountId: account.id,
+              notification,
+              t,
+              onSaved: () => {
+                actionRef.current?.reload();
+                setAccount(null);
+              },
+            })}
           >
             <p className="ant-upload-drag-icon"><InboxOutlined /></p>
             <p className="ant-upload-text">{t('ui.click-or-drag-a-file-here-to-upload')}</p>

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Avatar, Dropdown, message, Tooltip } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { App, Avatar, Dropdown, Tooltip } from 'antd';
 import { removeCookie } from 'utils/storage';
 import { axiosInstance, setToken } from 'utils/request';
 import { useNavigate } from 'react-router';
@@ -27,9 +27,19 @@ const UI_LANGUAGES = [
 export default function RightContent({ userinfo }) {
   const navigate = useNavigate();
   const { i18n, t } = useTranslation();
+  const { message } = App.useApp();
   const dispatch = useDispatch();
   const theme = useSelector((state) => state?.common?.theme) || 'light';
-  const [full, setFull] = useState(false);
+  const [full, setFull] = useState(Boolean(screenfull.isFullscreen));
+
+  useEffect(() => {
+    if (!screenfull.isEnabled) return undefined;
+
+    const updateFullscreen = () => setFull(screenfull.isFullscreen);
+    screenfull.on('change', updateFullscreen);
+    updateFullscreen();
+    return () => screenfull.off('change', updateFullscreen);
+  }, []);
   const activeLanguage = UI_LANGUAGES.find(({ code }) => code === i18n.language) || UI_LANGUAGES[0];
 
   const onToggleTheme = () => dispatch(commonAction.setTheme(theme === 'light' ? 'dark' : 'light'));
@@ -49,13 +59,13 @@ export default function RightContent({ userinfo }) {
     handleGoNav('/login');
   };
 
-  const onScreenfull = () => {
-    if (!screenfull.isEnabled) {
+  const onScreenfull = async () => {
+    try {
+      if (!screenfull.isEnabled) throw new Error();
+      await screenfull.toggle();
+    } catch {
       message.error({ content: t('common.browserNotSupport') });
-      return;
     }
-    screenfull.toggle();
-    screenfull.on('change', () => setFull((prev) => !prev));
   };
 
   const onChangeLanguage = (code) => i18n.changeLanguage(code);

@@ -5,7 +5,7 @@ import { timeToDate } from 'utils/storage';
 import * as audioAction from 'store/actions/audio';
 import { useDispatch, useSelector } from 'react-redux';
 import { ProTable } from '@ant-design/pro-components';
-import { notification } from 'antd';
+import { App } from 'antd';
 import { CloudSyncOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 
@@ -13,6 +13,7 @@ const LogsList = () => {
   const dispatch = useDispatch();
   const userInfo = useSelector((state) => state?.common?.data);
   const { t } = useTranslation();
+  const { notification } = App.useApp();
   const actionRef = useRef();
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
@@ -25,7 +26,7 @@ const LogsList = () => {
       permission: 'audio.deletelog',
       click: (data) => {
         dispatch(audioAction.deleteAudio({ ids: [data.key] })).then(() => {
-          notification.success({ message: t('ui.deleted-successfully'), description: t('ui.log-deleted-successfully') });
+          notification.success({ title: t('ui.deleted-successfully'), description: t('ui.log-deleted-successfully') });
           actionRef.current?.reload();
         });
       },
@@ -118,12 +119,12 @@ const LogsList = () => {
               icon: <CloudSyncOutlined />,
               click: () => {
                 if (selectedRowKeys?.length === 0) {
-                  notification.error({ message: t('ui.select-logs-to-delete') });
+                  notification.error({ title: t('ui.select-logs-to-delete') });
                   return;
                 }
                 dispatch(audioAction.deleteAudio({ ids: selectedRowKeys })).then(() => {
                   setSelectedRowKeys([]);
-                  notification.success({ message: t('ui.deleted-successfully'), description: t('ui.log-deleted-successfully') });
+                  notification.success({ title: t('ui.deleted-successfully'), description: t('ui.log-deleted-successfully') });
                   actionRef.current?.reload();
                 });
               },

@@ -103,12 +103,6 @@ public class RepositoryContext : DbContext
         .HasColumnType("varchar(255)")
         .HasComment("账户密码");
 
-      e.Property(x => x.PasswordSalt)
-        .HasColumnName("password_salt")
-        .IsRequired()
-        .HasColumnType("varchar(255)")
-        .HasComment("密码加盐");
-
       e.Property(x => x.TelPhone)
         .HasColumnName("telphone")
         .HasColumnType("varchar(20)")

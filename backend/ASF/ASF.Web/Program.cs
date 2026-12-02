@@ -1,47 +1,38 @@
-using System.IO;
-using System.Reflection;
+using System;
 using System.Text;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NLog.Web;
+using Ocelot.Middleware;
 
 namespace ASF.Web;
 
 public class Program
 {
-  public static void Main(string[] args)
+  public static async Task Main(string[] args)
   {
     Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-    CreateHostBuilder(args).Build().Run();
-  }
 
-  public static IHostBuilder CreateHostBuilder(string[] args)
-  {
-    return Host.CreateDefaultBuilder(args)
-      .ConfigureWebHostDefaults(webBuilder =>
-      {
-        var port = "5900";
-        var realPath = Directory.GetParent(Assembly.GetExecutingAssembly().Location)
-          ?.FullName;
-        webBuilder.ConfigureAppConfiguration((hostingContext, config) =>
-        {
-          config
-            .SetBasePath(realPath)
-            // .SetBasePath(hostingContext.HostingEnvironment.ContentRootPath)
-            .AddJsonFile("appsettings.json", true, true)
-            .AddJsonFile($"appsettings.{hostingContext.HostingEnvironment.EnvironmentName}.json", true,
-              true)
-            .AddJsonFile("ocelot.json", false, true)
-            .AddEnvironmentVariables();
-        }).ConfigureLogging((hostingContext, logging) =>
-        {
-          logging.AddConfiguration(hostingContext.Configuration.GetSection("Logging"));
-          logging.AddConsole();
-          logging.AddDebug();
-        });
-        webBuilder.UseUrls($"http://*:{port}").UseStartup<Startup>();
-      }).UseNLog();
+    var builder = WebApplication.CreateBuilder(args);
+    builder.Configuration
+      .SetBasePath(AppContext.BaseDirectory)
+      .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+      .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
+      .AddJsonFile("ocelot.json", optional: false, reloadOnChange: true)
+      .AddEnvironmentVariables();
+    builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
+    builder.WebHost.UseUrls("http://*:5900");
+    builder.Host.UseNLog();
+
+    var startup = new Startup(builder.Configuration, builder.Environment);
+    startup.ConfigureServices(builder.Services);
+
+    var app = builder.Build();
+    startup.Configure(app, app.Environment);
+    await app.UseOcelot();
+    await app.RunAsync();
   }
 }

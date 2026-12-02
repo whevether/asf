@@ -6,7 +6,7 @@ import * as permissionAction from 'store/actions/permission';
 import * as commonAction from 'store/actions/common';
 import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
-import { Switch, notification, Modal } from 'antd';
+import { App, Switch } from 'antd';
 import { CloudSyncOutlined, ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 import { findParentIds } from 'utils/help';
@@ -18,6 +18,7 @@ const Index = () => {
   const userInfo = useSelector((state) => state?.common?.data);
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
+  const { notification, modal } = App.useApp();
   const actionRef = useRef();
   const [showDarw, setShowDarw] = useState(false);
   const [drawType, setDrawType] = useState(0);
@@ -59,19 +60,19 @@ const Index = () => {
     if (drawType === 0) {
       data.parentId = data?.parentId?.slice(-1)[0];
       await dispatch(permissionAction.createPermission(data));
-      notification.success({ message: t('ui.added-successfully'), description: t('ui.permission-added-successfully') });
+      notification.success({ title: t('ui.added-successfully'), description: t('ui.permission-added-successfully') });
       dispatch(permissionAction.fetchPermissionList({ pageSize: 200 }));
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.parentId = data?.parentId?.[data?.parentId?.length - 2];
       data.id = initFromValue.id;
       await dispatch(permissionAction.modifyPermission(data));
-      notification.success({ message: t('ui.updated-successfully'), description: t('ui.permission-updated-successfully') });
+      notification.success({ title: t('ui.updated-successfully'), description: t('ui.permission-updated-successfully') });
       dispatch(permissionAction.fetchPermissionList({ pageSize: 200 }));
       actionRef.current?.reload();
     } else if (drawType === 2) {
       await dispatch(permissionAction.assignPermission({ ...data, ids: permissionIds }));
-      notification.success({ message: t('ui.assigned-successfully'), description: t('ui.permission-assigned-successfully') });
+      notification.success({ title: t('ui.assigned-successfully'), description: t('ui.permission-assigned-successfully') });
       dispatch(permissionAction.fetchPermissionList({ pageSize: 200 }));
       actionRef.current?.reload();
     }
@@ -195,7 +196,7 @@ const Index = () => {
     isAction: true,
     permission: 'permission.delete.[0-9]{1,100}',
     click: (data) => {
-      Modal.confirm({
+      modal.confirm({
         title: t('ui.delete-this-permission'),
         icon: <ExclamationCircleOutlined />,
         content: t('ui.deleting-this-permission-also-removes-its-assignments'),
@@ -204,7 +205,7 @@ const Index = () => {
         onOk: () => {
           dispatch(permissionAction.deletePermission(data?.id))
             .then(() => {
-              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.permission-deleted-successfully') });
+              notification.success({ title: t('ui.deleted-successfully'), description: t('ui.permission-deleted-successfully') });
               dispatch(permissionAction.fetchPermissionList({ pageSize: 200 }));
               actionRef.current?.reload();
             });
@@ -261,7 +262,7 @@ const Index = () => {
             unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
               dispatch(permissionAction.modifyStatus({ id: record?.id, status: Number(e) })).then(() => {
-                notification.success({ message: t('ui.updated-successfully'), description: t('ui.permission-status-updated-successfully') });
+                notification.success({ title: t('ui.updated-successfully'), description: t('ui.permission-status-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -333,7 +334,7 @@ const Index = () => {
               icon: <CloudSyncOutlined />,
               click: () => {
                 if (permissionIds?.length === 0) {
-                  notification.error({ message: t('ui.select-a-permission-first') });
+                  notification.error({ title: t('ui.select-a-permission-first') });
                   return;
                 }
                 setInitFromValue(null);
@@ -349,7 +350,8 @@ const Index = () => {
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
-        drawerProps={{ width: 720, destroyOnHidden: true }}
+        size={720}
+        drawerProps={{ destroyOnHidden: true }}
         onOpenChange={setShowDarw}
         onFinish={async (values) => {
           await onFinish(values);

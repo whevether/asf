@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { removeCookie } from 'utils/storage';
-import { notification } from 'antd';
+import { notify } from './notifications.js';
 import { setUserData, setLoading } from 'store/reducers/common.js';
 import { aesEncrypt, aesDecrypt, isAesEnabled } from 'utils/aes';
 import i18n from 'utils/i18n';
@@ -100,8 +100,8 @@ export const request = (store) => {
       return response?.data;
     } else {
       clearLoad();
-      notification['error']({
-        message: response?.data?.message
+      notify('error', {
+        title: response?.data?.message
       });
       return Promise.reject(response?.data);
     }
@@ -116,14 +116,14 @@ export const request = (store) => {
     }
     // 403 是权限不足，不代表登录失效：只提示，不登出
     if (response?.status === 403) {
-      notification['error']({
-        message: i18n.t('ui.system-notice'),
+      notify('error', {
+        title: i18n.t('ui.system-notice'),
         description: response?.data?.message || i18n.t('ui.you-do-not-have-permission-to-perform-this-action')
       });
     }
     if (response?.status === 401) {
-      notification['error']({
-        message: i18n.t('ui.system-notice'),
+      notify('error', {
+        title: i18n.t('ui.system-notice'),
         description: i18n.t('ui.sign-in-again')
       });
       removeCookie(['token', 'refreshToken']);
@@ -132,22 +132,22 @@ export const request = (store) => {
       navigateToLogin();
     }
     if ([400].indexOf(response?.status) > -1) {
-      notification['error']({
-        message: i18n.t('ui.request-error'),
+      notify('error', {
+        title: i18n.t('ui.request-error'),
         description:
           response?.data.message
       });
     }
     if ([500].indexOf(response?.status) > -1) {
-      notification['error']({
-        message: i18n.t('ui.request-error'),
+      notify('error', {
+        title: i18n.t('ui.request-error'),
         description:
           i18n.t('ui.server-error')
       });
     }
     if ([404].indexOf(response?.status) > -1) {
-      notification['error']({
-        message: i18n.t('ui.request-error'),
+      notify('error', {
+        title: i18n.t('ui.request-error'),
         description: i18n.t('ui.endpoint-not-found')
       });
     }

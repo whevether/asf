@@ -2,12 +2,14 @@ using System;
 using System.Linq;
 using System.IdentityModel.Tokens.Jwt;
 using System.IO;
+using System.Net;
 using ASF.Application.DtoMapper;
 using ASF.DependencyInjection;
 using ASF.Internal.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,7 +17,6 @@ using Microsoft.Extensions.Hosting;
 using Minio;
 using Minio.AspNetCore;
 using Ocelot.DependencyInjection;
-using Ocelot.Middleware;
 using Ocelot.Discovery.Consul;
 
 namespace ASF.Web;
@@ -47,6 +48,12 @@ public class Startup
       cfg.LicenseKey =
         "eyJhbGciOiJSUzI1NiIsImtpZCI6Ikx1Y2t5UGVubnlTb2Z0d2FyZUxpY2Vuc2VLZXkvYmJiMTNhY2I1OTkwNGQ4OWI0Y2IxYzg1ZjA4OGNjZjkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2x1Y2t5cGVubnlzb2Z0d2FyZS5jb20iLCJhdWQiOiJMdWNreVBlbm55U29mdHdhcmUiLCJleHAiOiIxODA2NTM3NjAwIiwiaWF0IjoiMTc3NTAwODg2MCIsImFjY291bnRfaWQiOiIwMTlkNDZjMzUyNjI3YjNlOWYzMjhjNDkwY2Y3OGU2NyIsImN1c3RvbWVyX2lkIjoiY3RtXzAxa24zY2JqcnRxdjU5OW43cHQwc3YxeGJ6Iiwic3ViX2lkIjoiLSIsImVkaXRpb24iOiIwIiwidHlwZSI6IjIifQ.tdHcBUPDYppylawO-wWZjiX3iSxolTjozMUBwQwzZMqfhEAnS1zQMlaLM6He1c9VpVS18sNpY6RyxjwwOw9xhUNgaZtkewTTTSdHYdTAQoGhOaGuJb7l-Y5OKmHJ3J07z7QNdLLOfuRI2YS9Ady_xDLmeHvy5z_FgeTqO1B8WzBE99mRJm4diGhNsKGlCXd97xzsjSuhyEiR_f_KjuWJUodCCRoBbOvFETLY6JdT_Fatc8YdXdAvidjxh3JU6x-SlQXmyZWE63AVYYl1F3M7XrIs-s1_Tc3wo5ZtlUVx9bhLqfAKjP1tW4R7wvx8DgaTtzulqWW9plEea595T-sy1w";
       cfg.AddMaps(typeof(AudioMapper).Assembly);
+    });
+    services.Configure<ForwardedHeadersOptions>(options =>
+    {
+      options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+      foreach (var address in Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+        options.KnownProxies.Add(IPAddress.Parse(address));
     });
     // 跨域处理中间件
     var allowedOrigins = Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
@@ -111,6 +118,7 @@ public class Startup
   // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
   public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
   {
+    app.UseForwardedHeaders();
     app.Use(async (context, next) =>
     {
       if (context.Request.Path.Value?.EndsWith(".p8", StringComparison.OrdinalIgnoreCase) == true)
@@ -135,7 +143,5 @@ public class Startup
     app.UseCors("CorsPolicy");
 
     app.UseASF();
-
-    app.UseOcelot().Wait();
   }
 }

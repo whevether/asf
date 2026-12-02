@@ -69,14 +69,14 @@ public class AccountsRepository : Repositories<Account>, IAccountsRepository
   {
     if (tenancyId != null)
     {
-      var a = await GetDbContext().Account
+      var a = await GetDbContext().Account.AsNoTrackingWithIdentityResolution()
         .Include("Department.DepartmentRole.Role.PermissionRole.Permission")
         .Include("AccountRole.Role.PermissionRole.Permission").OrderBy(f => f.Id)
         .AsSplitQuery().FirstOrDefaultAsync(f => f.Id == id && f.TenancyId == tenancyId);
       return await Task.FromResult(a);
     }
 
-    var account = await GetDbContext().Account
+    var account = await GetDbContext().Account.AsNoTrackingWithIdentityResolution()
       .Include("Department.DepartmentRole.Role.PermissionRole.Permission")
       .Include("AccountRole.Role.PermissionRole.Permission").OrderBy(f => f.Id)
       .AsSplitQuery().FirstOrDefaultAsync(f => f.Id == id);

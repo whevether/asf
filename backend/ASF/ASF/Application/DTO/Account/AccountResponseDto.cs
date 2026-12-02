@@ -89,21 +89,6 @@ public class AccountResponseDto
 	public string LoginLocation { get; set; }
 
 	/// <summary>
-	///   Token
-	/// </summary>
-	public string Token { get; set; }
-
-	/// <summary>
-	///   刷新令牌
-	/// </summary>
-	public string RefreshToken { get; set; }
-
-	/// <summary>
-	///   过期时间
-	/// </summary>
-	public DateTime? Expired { get; set; }
-
-	/// <summary>
 	///   账户角色
 	/// </summary>
 	public List<AccountRoleResponseDto> Roles { get; set; }

@@ -1,7 +1,6 @@
 ﻿using System;
 using ASF.Domain.Values;
 using ASF.Internal.Results;
-using ASF.Internal.Security;
 
 namespace ASF.Domain.Entities;
 
@@ -105,8 +104,9 @@ public class LogInfo : Entity<long>
   /// <param name="request"></param>
   /// <param name="response"></param>
   /// <param name="ip"></param>
+  /// <param name="location"></param>
   public void SetOperate(long accountId, string accountName, string subject, LoggingType type, long? permissionId,
-    string apiAddress, string request, string ip, string response)
+    string apiAddress, string request, string ip, string response, string location)
   {
     AccountId = accountId;
     AccountName = accountName;
@@ -120,19 +120,7 @@ public class LogInfo : Entity<long>
     if (!string.IsNullOrEmpty(ip))
     {
       ClientIp = ip;
-      if (ip.Equals("127.0.0.1"))
-      {
-        ClientLocation = ResultMessage.Localize("locationLocal");
-      }
-      else
-      {
-        var ipConvertValue = Helper.GetIpCitys(ip);
-        if (ipConvertValue != null)
-          ClientLocation =
-            $"{ipConvertValue.Country},{ipConvertValue.RegionName},{ipConvertValue.City}";
-        else
-          ClientLocation = ResultMessage.Localize("locationUnknown");
-      }
+      ClientLocation = location;
     }
   }
 

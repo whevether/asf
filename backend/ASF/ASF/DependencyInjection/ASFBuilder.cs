@@ -5,7 +5,6 @@ using ASF.Domain.Services;
 using ASF.Internal;
 using ASF.Internal.Security;
 using ASF.Internal.Utils;
-using Coravel;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -62,7 +61,6 @@ public class ASFBuilder
         options.AddInitialRequestCultureProvider(new AcceptLanguageHeaderRequestCultureProvider());
       });
 
-    Services.AddScheduler();
     AddDomainServices();
     AddAuthorization();
   }

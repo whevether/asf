@@ -1,6 +1,6 @@
 import i18n from './i18n.js';
 import Cookies from 'js-cookie';
-import {notification} from 'antd';
+import { notify } from './notifications.js';
 import dayjs from 'dayjs';
 /*
 获取/设置cookie/移除coolkie
@@ -11,8 +11,8 @@ export const getCookie = (name)=>{
       return Cookies.get(name);
     }
   }catch(err){
-    notification.open({
-      message: i18n.t('ui.could-not-read-cookie'),
+    notify('error', {
+      title: i18n.t('ui.could-not-read-cookie'),
       description:
         err
     });
@@ -25,8 +25,8 @@ export const setCookie = (name, value, domain)=>{
       return Cookies.set(name,value,{path: '/', domain: domain});
     }
   }catch(err){
-    notification.open({
-      message: i18n.t('ui.could-not-set-cookie'),
+    notify('error', {
+      title: i18n.t('ui.could-not-set-cookie'),
       description:
         err
     });
@@ -41,8 +41,8 @@ export const removeCookie = (arr, domain)=>{
       }
     }
   }catch(err){
-    notification.open({
-      message: i18n.t('ui.could-not-delete-cookie'),
+    notify('error', {
+      title: i18n.t('ui.could-not-delete-cookie'),
       description:
         err
     });

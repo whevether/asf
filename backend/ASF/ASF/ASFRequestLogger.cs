@@ -1,4 +1,6 @@
-﻿using System;
+﻿using System.Net.Http;
+using ASF.Internal.Security;
+using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -98,9 +100,11 @@ public class ASFRequestLogger
     {
       Remark = "操作记录"
     };
+    var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+    var location = await Helper.GetIpLocationAsync(serviceProvider.GetRequiredService<IHttpClientFactory>(), ip);
     logInfo.SetOperate(httpContext.User.UserId(), httpContext.User.Name(), api.Name, LoggingType.Operate,
       api.PermissionId, httpContext.Request.Path.Value, requestContent,
-      httpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1", responseContent);
+      ip, responseContent, location);
     await serviceProvider.GetRequiredService<LoggerService>().Create(logInfo);
     //
     // _recordLogService.Record(permission, requestContent, responseContent);
@@ -147,9 +151,10 @@ public class ASFRequestLogger
     {
       Remark = "操作记录"
     };
+    var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+    var location = await Helper.GetIpLocationAsync(serviceProvider.GetRequiredService<IHttpClientFactory>(), ip);
     logInfo.SetOperate(httpContext.User.UserId(), httpContext.User.Name(), title, LoggingType.Error, null,
-      httpContext.Request.Path.Value, requestContent, httpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
-      errorMsg);
+      httpContext.Request.Path.Value, requestContent, ip, errorMsg, location);
     await serviceProvider.GetRequiredService<LoggerService>().Create(logInfo);
     //
     // _recordLogService.Record(permission, requestContent, responseContent);

@@ -59,29 +59,15 @@ public class AccountController : ControllerBase
     var account = await _accountService.GetAccountInfo(uid, tenancyId);
     if (!account.Success)
       return Result<AccountInfoResponseDto>.ReFailure(account.Message, account.Status);
-    // 权限id 集合
-    var permissionIds = new List<long>();
-    var role = new List<string>();
-    // 遍历部门角色权限
-    if (account.Data.Department != null && account.Data.Department.Role.Count != 0)
-      foreach (var item in account.Data.Department.Role.ToList())
-      {
-        role.Add(item.Name);
-        permissionIds.AddRange(item.Permission.Select(s => s.Id));
-      }
+    var roles = account.Data.Role.Concat(account.Data.Department?.Role ?? Enumerable.Empty<Role>())
+      .Where(role => role.IsEnabled())
+      .ToArray();
+    var permissionIds = roles.SelectMany(role => role.Permission)
+      .Where(permission => (EnabledType?)permission.Enable == EnabledType.Enable)
+      .Select(permission => permission.Id)
+      .Distinct()
+      .ToList();
 
-    // 遍历账户角色权限
-    if (account.Data.Role.Count != 0)
-      foreach (var item in account.Data.Role.ToList())
-      {
-        // 判断角色重叠不添加
-        if (!role.Any(f => f.Equals(item.Name)))
-          role.Add(item.Name);
-        permissionIds.AddRange(item.Permission.Select(s => s.Id));
-      }
-
-    // 权限去重
-    permissionIds = permissionIds.Union(permissionIds).ToList();
     var permissionList =
       await _permissionService.GetPermissionListAsync(permissionIds);
     if (!permissionList.Success)
@@ -94,7 +80,7 @@ public class AccountController : ControllerBase
     var permissionMenuTreeItems = TreeSortMultiLevelFormat(permissionData).ToList();
     var accountInfo = _mapper.Map<AccountInfoResponseDto>(account.Data);
     foreach (var item in permissionList.Data)
-      accountInfo.Actions.AddRange(item.Apis.Select(a =>
+      accountInfo.Actions.AddRange(item.Apis.Where(api => api.Status != 0).Select(a =>
         new Regex("/").Replace(a.Path.ToLower(), "", 1).Replace("api/asf/", "").Replace("/", ".")));
 
     if (includeProfile)
@@ -110,7 +96,7 @@ public class AccountController : ControllerBase
     }
 
     accountInfo.BreadcrumbItems = breadcrumbItems;
-    accountInfo.RoleName = string.Join(",", role);
+    accountInfo.RoleName = string.Join(",", roles.Select(role => role.Name).Distinct());
     accountInfo.PermissionMenu = permissionMenuTreeItems;
     return Result<AccountInfoResponseDto>.ReSuccess(accountInfo);
   }

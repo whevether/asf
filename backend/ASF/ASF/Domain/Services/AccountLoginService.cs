@@ -1,4 +1,5 @@
-﻿using ASF.Application.DTO;
+﻿using System.Net.Http;
+using ASF.Application.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -126,7 +127,7 @@ public class AccountLoginService : IAccountLoginService
     if (loginFailed.FailedCount >= maxLoginFailedCount)
       return Result<AccessTokenResponseDto>.ReFailure(ResultCodes.AccountPasswordNotSameOverrun);
 
-    if (!PasswordHelper.ValidatePassword(password, account.PasswordSalt, account.Password))
+    if (!account.VerifyPassword(password))
     {
       loginFailed.Accumulative();
       return Result<AccessTokenResponseDto>.ReFailure(
@@ -135,9 +136,9 @@ public class AccountLoginService : IAccountLoginService
 
     var role = new List<string>();
     if (account.Department != null && account.Department.Role.Count > 0)
-      role.AddRange(account.Department.Role.Select(f => f.Name));
+      role.AddRange(account.Department.Role.Where(role => role.IsEnabled()).Select(role => role.Name));
 
-    if (account.Role.Count > 0) role.AddRange(account.Role.Select(f => f.Name));
+    if (account.Role.Count > 0) role.AddRange(account.Role.Where(role => role.IsEnabled()).Select(role => role.Name));
     var identity = new ClaimsIdentity(new GenericIdentity(HttpUtility.UrlEncode(account.Name), "AccessToken"));
     //去重复之后添加多角色
     identity.AddClaims(role.Distinct().Select(s => new Claim(ClaimTypes.Role, s)));
@@ -163,8 +164,9 @@ public class AccountLoginService : IAccountLoginService
     if (!string.IsNullOrEmpty(account.RefreshToken))
       await _serviceProvider.GetRequiredService<ISecurityTokenRepository>().Add(_mapper.Map<SecurityToken>(
         new RuntimeResponseMapper.TokenRevocationSource(account.Id, account.RefreshToken, account.Expired)));
-    // 设置登录信息
-    account.SetLoginInfo(accessToken.Token, accessToken.RefreshToken, accessToken.Expired, ip);
+    var clientFactory = _serviceProvider.GetRequiredService<IHttpClientFactory>();
+    var location = await Helper.GetIpLocationAsync(clientFactory, ip);
+    account.SetLoginInfo(accessToken.Token, accessToken.RefreshToken, accessToken.Expired, ip, location);
 
     var isUpdate = await _accountsRepository.Update(account);
     if (!isUpdate) return Result<AccessTokenResponseDto>.ReFailure(ResultCodes.AccountUpdateError);

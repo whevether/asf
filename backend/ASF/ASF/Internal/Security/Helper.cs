@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.IO;
+using System.Net.Http;
+using ASF.Internal.Results;
 using System.Linq;
 using System.Net;
 using System.Security.Claims;
@@ -20,44 +21,33 @@ namespace ASF.Internal.Security;
 /// </summary>
 public static class Helper
 {
-	/// <summary>
-	///   淘宝api 通过ip 获取地址
-	/// </summary>
-	/// <param name="strIP"></param>
-	/// <returns></returns>
-	public static IpConvertValue GetIpCitys(string strIP)
+  /// <summary>
+  ///   获取 IP 属地，查询失败时使用默认文案。
+  /// </summary>
+  public static async Task<string> GetIpLocationAsync(IHttpClientFactory factory, string ip)
   {
+    if (!IPAddress.TryParse(ip, out var address))
+      return ResultMessage.Localize("locationUnknown");
+
+    if (address.IsIPv4MappedToIPv6)
+      address = address.MapToIPv4();
+    if (IPAddress.IsLoopback(address))
+      return ResultMessage.Localize("locationLocal");
+
+    using var client = factory.CreateClient();
+    client.Timeout = TimeSpan.FromSeconds(3);
     try
     {
-      var Url = "http://ip-api.com/json/" + strIP;
-
-#pragma warning disable SYSLIB0014
-      var wReq = WebRequest.Create(Url);
-#pragma warning restore SYSLIB0014
-      wReq.Timeout = 15000;
-      var wResp = wReq.GetResponse();
-      var respStream = wResp.GetResponseStream();
-      using (var reader = new StreamReader(respStream))
-      {
-        var jsonText = reader.ReadToEnd();
-        var ja = jsonText.ReadToObject<IpConvertValue>();
-        if (ja.Status == "success")
-          // ja["data"]["country"].ToString()+ja["data"]["region"].ToString()+ja["data"]["city"].ToString()
-          // string c = $"{ja["country"]?.ToString()},{ja["regionName"]?.ToString()},{ja["city"]?.ToString()}";
-          // int ci = c.IndexOf('市');
-          // if (ci != -1)
-          // {
-          //     c = c.Remove(ci, 1);
-          // }
-          return ja;
-
-        return null;
-      }
+      var json = await client.GetStringAsync($"http://ip-api.com/json/{address}");
+      var value = json.ReadToObject<IpConvertValue>();
+      if (value?.Status == "success")
+        return $"{value.Country},{value.RegionName},{value.City}";
     }
-    catch (Exception)
-    {
-      return null;
-    }
+    catch (HttpRequestException) { }
+    catch (OperationCanceledException) { }
+    catch (System.Text.Json.JsonException) { }
+
+    return ResultMessage.Localize("locationUnknown");
   }
 
 	/// <summary>
@@ -78,6 +68,10 @@ public static class Helper
       var securityToken = handler.CreateToken(new SecurityTokenDescriptor
       {
         IssuedAt = issuedAt,
+        Claims = new Dictionary<string, object>
+        {
+          [JwtRegisteredClaimNames.Jti] = Guid.NewGuid().ToString("N")
+        },
         Issuer = "asf",
         Audience = "asf",
         SigningCredentials = new SigningCredentials(RSA.RSAPrivateKey, SecurityAlgorithms.RsaSha256Signature),

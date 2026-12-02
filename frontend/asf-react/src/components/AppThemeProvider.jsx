@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { ConfigProvider, theme as antdTheme } from 'antd';
+import React, { useEffect, useLayoutEffect } from 'react';
+import { App, ConfigProvider, theme as antdTheme } from 'antd';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import zhCN from 'antd/locale/zh_CN';
@@ -8,6 +8,14 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
 import 'dayjs/locale/en';
 import { setTheme } from 'store/actions/common';
+
+import { bindNotificationApi } from 'utils/notifications.js';
+
+function NotificationBridge() {
+  const { notification } = App.useApp();
+  useLayoutEffect(() => bindNotificationApi(notification), [notification]);
+  return null;
+}
 
 const THEME_STORAGE_KEY = 'app_theme';
 
@@ -40,7 +48,10 @@ export default function AppThemeProvider({ children }) {
         algorithm,
       }}
     >
-      {children}
+      <App style={{ height: '100%' }}>
+        <NotificationBridge />
+        {children}
+      </App>
     </ConfigProvider>
   );
 }

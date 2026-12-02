@@ -6,7 +6,7 @@ import * as roleAuthAction from 'store/actions/role';
 import * as commonAction from 'store/actions/common';
 import { useDispatch, useSelector } from 'react-redux';
 import { BetaSchemaForm, DrawerForm, ProTable } from '@ant-design/pro-components';
-import { Switch, notification, Modal } from 'antd';
+import { App, Switch } from 'antd';
 import { ExclamationCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import { AuthControl } from 'components/index';
 import { useNavigate } from 'react-router';
@@ -16,6 +16,7 @@ const Index = () => {
   const userInfo = useSelector((state) => state?.common?.data);
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
+  const { notification, modal } = App.useApp();
   const actionRef = useRef();
   const navigate = useNavigate();
   const [showDarw, setShowDarw] = useState(false);
@@ -44,17 +45,17 @@ const Index = () => {
   const onFinish = async (data) => {
     if (drawType === 0) {
       await dispatch(roleAuthAction.createRole(data));
-      notification.success({ message: t('ui.added-successfully'), description: t('ui.role-added-successfully') });
+      notification.success({ title: t('ui.added-successfully'), description: t('ui.role-added-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 1) {
       data.id = initFromValue.id;
       await dispatch(roleAuthAction.modifyRole(data));
-      notification.success({ message: t('ui.updated-successfully'), description: t('ui.role-updated-successfully') });
+      notification.success({ title: t('ui.updated-successfully'), description: t('ui.role-updated-successfully') });
       actionRef.current?.reload();
     } else if (drawType === 2) {
       data.id = initFromValue.id;
       await dispatch(roleAuthAction.assignPermission(data));
-      notification.success({ message: t('ui.assigned-successfully'), description: t('ui.role-permissions-assigned-successfully') });
+      notification.success({ title: t('ui.assigned-successfully'), description: t('ui.role-permissions-assigned-successfully') });
       actionRef.current?.reload();
     }
   };
@@ -154,7 +155,7 @@ const Index = () => {
       name: t('ui.delete-role'),
       permission: 'role.delete.[0-9]{1,100}',
       click: (data) => {
-        Modal.confirm({
+        modal.confirm({
           title: t('ui.delete-role.field'),
           icon: <ExclamationCircleOutlined />,
           content: t('ui.deleting-this-role-is-permanent-and-affects-other-users'),
@@ -162,7 +163,7 @@ const Index = () => {
           cancelText: t('ui.cancel'),
           onOk: () => {
             dispatch(roleAuthAction.deleteRole(data?.id)).then(() => {
-              notification.success({ message: t('ui.deleted-successfully'), description: t('ui.role-deleted-successfully') });
+              notification.success({ title: t('ui.deleted-successfully'), description: t('ui.role-deleted-successfully') });
               actionRef.current?.reload();
             });
           },
@@ -197,7 +198,7 @@ const Index = () => {
             unCheckedChildren={t('ui.disabled')}
             onChange={(e) => {
               dispatch(roleAuthAction.modifyStatus({ id: record?.id, status: Number(e) })).then(() => {
-                notification.success({ message: t('ui.updated-successfully'), description: t('ui.role-status-updated-successfully') });
+                notification.success({ title: t('ui.updated-successfully'), description: t('ui.role-status-updated-successfully') });
                 actionRef.current?.reload();
               });
             }}
@@ -251,7 +252,8 @@ const Index = () => {
         open={showDarw}
         layout="vertical"
         initialValues={initFromValue || {}}
-        drawerProps={{ width: 720, destroyOnHidden: true }}
+        size={720}
+        drawerProps={{ destroyOnHidden: true }}
         onOpenChange={setShowDarw}
         onFinish={async (values) => {
           await onFinish(values);

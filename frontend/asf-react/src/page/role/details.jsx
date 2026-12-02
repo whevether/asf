@@ -12,14 +12,19 @@ const Details = () => {
   const dispatch = useDispatch();
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
-  let [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const id = searchParams.get('id');
   const [details, setDetails] = useState(null);
-  useEffect(()=>{
-    dispatch(roleAction.detailsRole({id: searchParams.get('id')}))
-      .then(res=>{
-        setDetails(res);
-      });
-  },[]);
+  useEffect(() => {
+    setDetails(null);
+    if (!id) return undefined;
+
+    let active = true;
+    dispatch(roleAction.detailsRole({ id }))
+      .then((result) => { if (active) setDetails(result); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [dispatch, id]);
   const departementColumns = [{
     title: 'ID',
     dataIndex: 'id',

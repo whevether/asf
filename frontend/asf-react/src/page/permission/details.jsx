@@ -5,27 +5,32 @@ import { useDispatch, useSelector } from 'react-redux';
 import { timeToDate } from 'utils/storage';
 import { useSearchParams } from 'react-router';
 import { head } from 'utils/head';
-import { Badge, Modal, notification, Switch, Tag } from 'antd';
+import { App, Badge, Switch, Tag } from 'antd';
 import { BetaSchemaForm, DrawerForm, ProDescriptions } from '@ant-design/pro-components';
 import { ProTableCompat, AuthControl } from 'components/index';
 import * as apiAuthAction from 'store/actions/authApi';
+import PropTypes from 'prop-types';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-const Details = () => {
+const PermissionDetails = ({ id, parentId }) => {
   const dispatch = useDispatch();
   const userInfo = useSelector((state) => state?.common?.data);
   const tenancyList = useSelector((state) => state?.common?.tenancyList);
   const { t } = useTranslation();
-  let [searchParams] = useSearchParams();
+  const { notification, modal } = App.useApp();
   const [details, setDetails] = useState(null);
   const [showDarw, setShowDarw] = useState(false);
   const [initFromValue, setInitFromValue] = useState(null);
   const [permissionTree, setPermissionTree] = useState([]);
+  const reloadDetails = () => dispatch(permissionAction.detailsPermission({ id })).then(setDetails);
+
   useEffect(() => {
-    dispatch(permissionAction.detailsPermission({ id: searchParams.get('id') }))
-      .then(res => {
-        setDetails(res);
-      });
-  }, []);
+    if (!id) return undefined;
+    let active = true;
+    dispatch(permissionAction.detailsPermission({ id }))
+      .then((result) => { if (active) setDetails(result); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [dispatch, id]);
   const mapType = {
     1: t('ui.menu-group'),
     2: t('ui.menu-item'),
@@ -140,7 +145,7 @@ const Details = () => {
         'tenancyId': data?.tenancyId,
         'name': data?.name,
         'path': data?.path,
-        'permissionId': searchParams.get('parentId') === '0' ? [searchParams.get('id')] : [searchParams.get('parentId'), searchParams.get('id')],
+        'permissionId': parentId === '0' ? [id] : [parentId, id],
         'httpMethods': data?.httpMethods.split(','),
         'status': data?.status,
         'type': data?.type,
@@ -154,25 +159,20 @@ const Details = () => {
     name: t('ui.delete-api'),
     permission: 'api.delete.[0-9]{1,100}',
     click: (data) => {
-      Modal.confirm({
+      modal.confirm({
         title: t('ui.delete-this-api'),
         icon: <ExclamationCircleOutlined />,
         content: t('ui.deleting-this-api-is-permanent'),
         okText: t('ui.confirm'),
         cancelText: t('ui.cancel'),
         onOk: () => {
-          dispatch(apiAuthAction.deleteApi(data?.id))
-            .then(() => {
+          return dispatch(apiAuthAction.deleteApi(data?.id))
+            .then(async () => {
               notification['success']({
-                message: t('ui.deleted-successfully'),
+                title: t('ui.deleted-successfully'),
                 description: t('ui.api-deleted-successfully')
               });
-              setTimeout(() => {
-                dispatch(permissionAction.detailsPermission({ id: searchParams.get('id') }))
-                  .then(res => {
-                    setDetails(res);
-                  });
-              }, 500);
+              await reloadDetails();
             });
         }
       });
@@ -217,13 +217,10 @@ const Details = () => {
         unCheckedChildren={t('ui.disabled')} onChange={(e) => {
           dispatch(apiAuthAction.modifyStatus({ id: record?.id, status: Number(e) })).then(() => {
             notification['success']({
-              message: t('ui.updated-successfully'),
+              title: t('ui.updated-successfully'),
               description: t('ui.api-status-updated-successfully')
             });
-            dispatch(permissionAction.detailsPermission({ id: searchParams.get('id') }))
-              .then(res => {
-                setDetails(res);
-              });
+            reloadDetails();
           });
         }} /> : mapStatus[text];
     }
@@ -303,15 +300,10 @@ const Details = () => {
     data.id = initFromValue.id;
     await dispatch(apiAuthAction.modifyApi(data));
     notification.success({
-      message: t('ui.updated-successfully'),
+      title: t('ui.updated-successfully'),
       description: t('ui.api-updated-successfully')
     });
-    setTimeout(() => {
-      dispatch(permissionAction.detailsPermission({ id: searchParams.get('id') }))
-        .then(res => {
-          setDetails(res);
-        });
-    }, 500);
+    await reloadDetails();
   };
   return (
     <div className="permission-details">
@@ -357,7 +349,8 @@ const Details = () => {
             open={showDarw}
             layout="vertical"
             initialValues={initFromValue || {}}
-            drawerProps={{ width: 720, destroyOnHidden: true }}
+            size={720}
+            drawerProps={{ destroyOnHidden: true }}
             onOpenChange={setShowDarw}
             onFinish={async (values) => {
               await onFinish(values);
@@ -375,4 +368,13 @@ const Details = () => {
   );
 };
 
-export default Details;
+PermissionDetails.propTypes = {
+  id: PropTypes.string,
+  parentId: PropTypes.string,
+};
+
+export default function Details() {
+  const [searchParams] = useSearchParams();
+  const id = searchParams.get('id');
+  return <PermissionDetails key={id} id={id} parentId={searchParams.get('parentId')} />;
+}

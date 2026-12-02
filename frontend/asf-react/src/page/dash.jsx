@@ -87,6 +87,7 @@ const Dash = () => {
     return (
         <div className="dash">
             {head(t('common.menu.dash'))}
+            <p>{t('ui.dashboard-demo-data')}</p>
             <div style={{ width: '100%', minHeight: '360px', flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Chart options={getTechChartOptions(t)} typeObj={{ type: 'line' }} />
             </div>

@@ -136,8 +136,7 @@
     "redux",
     "boilerplate",
     "starter",
-    "react-template",
-    "react-version18"
+    "react-template"
   ],
   "repository": {
     "type": "git",

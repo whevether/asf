@@ -1,36 +1,30 @@
 using System;
-using System.Security.Cryptography;
-using System.Text;
+using ASF.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace ASF.Internal.Security;
 
 /// <summary>
-///   哈希密码帮助类
+///   生成和验证 ASP.NET Core Identity 密码哈希。
 /// </summary>
-public static class PasswordHelper
+internal static class PasswordHelper
 {
-	/// <summary>
-	///   生成哈希密码
-	/// </summary>
-	/// <param name="pwd">加密前的密码</param>
-	/// <param name="salt">盐</param>
-	/// <returns></returns>
-	public static string GeneratePasswordHash(string pwd, string salt)
-  {
-    var passwordAndSaltBytes = Encoding.UTF8.GetBytes(pwd + salt);
-    var hashBytes = SHA256.Create().ComputeHash(passwordAndSaltBytes);
-    return Convert.ToBase64String(hashBytes);
-  }
+  private static readonly PasswordHasher<Account> Hasher = new();
 
-	/// <summary>
-	///   验证密码
-	/// </summary>
-	/// <param name="pwd">加密前的密码</param>
-	/// <param name="salt">盐</param>
-	/// <param name="pwdHash">哈希密码</param>
-	/// <returns></returns>
-	public static bool ValidatePassword(string pwd, string salt, string pwdHash)
+  public static string Hash(Account account, string password) => Hasher.HashPassword(account, password);
+
+  public static PasswordVerificationResult Verify(Account account, string password)
   {
-    return GeneratePasswordHash(pwd, salt) == pwdHash;
+    if (string.IsNullOrEmpty(account.Password) || password == null)
+      return PasswordVerificationResult.Failed;
+
+    try
+    {
+      return Hasher.VerifyHashedPassword(account, account.Password, password);
+    }
+    catch (FormatException)
+    {
+      return PasswordVerificationResult.Failed;
+    }
   }
 }

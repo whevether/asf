@@ -1,4 +1,5 @@
-﻿using ASF.Application.DTO;
+﻿using Microsoft.AspNetCore.Identity;
+using ASF.Application.DTO;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -49,11 +50,6 @@ public class Account : Entity<long>
   ///   登录密码
   /// </summary>
   public string Password { get; private set; }
-
-  /// <summary>
-  ///   密码加盐
-  /// </summary>
-  public string PasswordSalt { get; set; } = Guid.NewGuid().ToString();
 
   /// <summary>
   ///   手机号码
@@ -166,14 +162,22 @@ public class Account : Entity<long>
   /// <summary>
   ///   设置用户密码
   /// </summary>
-  public Result SetPassword(string passsword)
+  public Result SetPassword(string password)
   {
-    // this.PasswordSalt = Guid.NewGuid().ToString();
-    var newPassword = PasswordHelper.GeneratePasswordHash(passsword, PasswordSalt);
-    if (newPassword == Password)
+    if (PasswordHelper.Verify(this, password) != PasswordVerificationResult.Failed)
       return Result.ReFailure(ResultCodes.AccountOldPasswordAndNewPasswordSame);
-    Password = newPassword;
+
+    Password = PasswordHelper.Hash(this, password);
     return Result.ReSuccess();
+  }
+
+  internal bool VerifyPassword(string password)
+  {
+    var result = PasswordHelper.Verify(this, password);
+    if (result == PasswordVerificationResult.SuccessRehashNeeded)
+      Password = PasswordHelper.Hash(this, password);
+
+    return result != PasswordVerificationResult.Failed;
   }
 
   /// <summary>
@@ -222,7 +226,8 @@ public class Account : Entity<long>
   /// <param name="refreshToken">Refresh token.</param>
   /// <param name="expired">Expiration time.</param>
   /// <param name="ip"></param>
-  public void SetLoginInfo(string token, string refreshToken, DateTime expired, string ip)
+  /// <param name="location"></param>
+  public void SetLoginInfo(string token, string refreshToken, DateTime expired, string ip, string location)
   {
     if (!string.IsNullOrEmpty(token))
       Token = token;
@@ -233,19 +238,7 @@ public class Account : Entity<long>
     if (!string.IsNullOrEmpty(ip))
     {
       LoginIp = ip;
-      if (ip.Equals("127.0.0.1"))
-      {
-        LoginLocation = ResultMessage.Localize("locationLocal");
-      }
-      else
-      {
-        var ipConvertValue = Helper.GetIpCitys(ip);
-        if (ipConvertValue != null)
-          LoginLocation =
-            $"{ipConvertValue.Country},{ipConvertValue.RegionName},{ipConvertValue.City}";
-        else
-          LoginLocation = ResultMessage.Localize("locationUnknown");
-      }
+      LoginLocation = location;
     }
   }
 
